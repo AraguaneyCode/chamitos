@@ -30,6 +30,14 @@
  */
 
 @theme inline {
+  --font-display: "Fredoka", ui-rounded, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, sans-serif;
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-peach: var(--peach);
+  --color-sunny: var(--sunny);
+  --color-deep: var(--deep);
+  --color-deep-foreground: var(--deep-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -73,26 +81,32 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 1rem;
+  --background: oklch(0.995 0.004 90);
+  --foreground: oklch(0.3 0.04 230);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.3 0.04 230);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.3 0.04 230);
+  --primary: oklch(0.67 0.19 5);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.03 220);
+  --secondary-foreground: oklch(0.35 0.06 225);
+  --muted: oklch(0.97 0.01 90);
+  --muted-foreground: oklch(0.55 0.03 230);
+  --accent: oklch(0.95 0.04 75);
+  --accent-foreground: oklch(0.35 0.06 60);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.92 0.02 220);
+  --input: oklch(0.92 0.02 220);
+  --ring: oklch(0.7 0.09 210);
+  --sky: oklch(0.72 0.09 210);
+  --sky-soft: oklch(0.96 0.03 220);
+  --peach: oklch(0.88 0.09 70);
+  --sunny: oklch(0.87 0.15 90);
+  --deep: oklch(0.42 0.07 220);
+  --deep-foreground: oklch(0.97 0.01 220);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -153,4 +167,9 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@layer base {
+  body { font-family: var(--font-sans); }
+  h1, h2, h3, h4 { font-family: var(--font-display); }
 }
