@@ -36,3 +36,24 @@ export const taxonInputSchema = z.object({
   active: z.boolean(),
 });
 export type TaxonInput = z.input<typeof taxonInputSchema>;
+
+export const pageInputSchema = z.object({
+  id: z.number().int().positive().optional(),
+  slug: z.string().trim().max(120).optional(),
+  title: z.string().trim().min(1, "Escribe el título").max(200),
+  body: z.string().max(50_000),
+  imageUrl: z.string().max(500).nullable(),
+  visible: z.boolean(),
+  seoTitle: z.string().max(200).nullable(),
+  seoDescription: z.string().max(300).nullable(),
+});
+export type PageInput = z.input<typeof pageInputSchema>;
+
+export const reviewInputSchema = z.object({
+  id: z.number().int().positive().optional(),
+  quote: z.string().trim().min(1, "Escribe la reseña").max(1000),
+  author: z.string().trim().min(1, "Escribe el nombre").max(120),
+  role: z.string().trim().max(120),
+  active: z.boolean(),
+});
+export type ReviewInput = z.input<typeof reviewInputSchema>;

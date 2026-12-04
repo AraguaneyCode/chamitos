@@ -30,7 +30,7 @@ export function FormRow({
   return (
     <div className="px-4 py-2.5">
       <div className={stacked ? "space-y-1.5" : "flex min-h-11 items-center gap-4"}>
-        <label htmlFor={htmlFor} className={`text-[15px] ${stacked ? "block text-a-secondary" : "w-40 shrink-0"}`}>
+        <label htmlFor={htmlFor} className={`text-[15px] ${stacked ? "block text-a-secondary" : "w-28 shrink-0 sm:w-40"}`}>
           {label}
         </label>
         <div className={stacked ? "" : "min-w-0 flex-1"}>{children}</div>
