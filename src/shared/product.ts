@@ -1,0 +1,38 @@
+import { z } from "zod";
+
+/** Product editor payload, validated identically in the form and on the server. */
+export const productInputSchema = z
+  .object({
+    id: z.number().int().positive().optional(),
+    name: z.string().trim().min(1, "Escribe el nombre").max(160),
+    slug: z.string().trim().max(160).optional(),
+    description: z.string().trim().max(5000),
+    priceCents: z.number().int().positive("El precio debe ser mayor que 0"),
+    compareAtCents: z.number().int().positive().nullable(),
+    categoryId: z.number().int().positive("Elige una categoría"),
+    ageGroupId: z.number().int().positive("Elige una edad"),
+    isActive: z.boolean(),
+    isFeatured: z.boolean(),
+    isNew: z.boolean(),
+    images: z.array(z.object({ url: z.string().min(1).max(500), key: z.string().max(300).nullable().optional(), alt: z.string().max(200) })).max(10),
+    sizes: z
+      .array(z.object({ label: z.string().trim().min(1).max(40), soldOut: z.boolean() }))
+      .min(1, "Agrega al menos una talla")
+      .refine((s) => new Set(s.map((x) => x.label.toLowerCase())).size === s.length, "Las tallas no pueden repetirse"),
+  })
+  .refine((p) => p.compareAtCents === null || p.compareAtCents > p.priceCents, {
+    path: ["compareAtCents"],
+    message: "El precio anterior debe ser mayor que el precio actual",
+  });
+
+export type ProductInput = z.input<typeof productInputSchema>;
+
+export const taxonInputSchema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().trim().min(1, "Escribe el nombre").max(120),
+  slug: z.string().trim().max(120).optional(),
+  imageUrl: z.string().max(500).nullable(),
+  imageKey: z.string().max(300).nullable(),
+  active: z.boolean(),
+});
+export type TaxonInput = z.input<typeof taxonInputSchema>;
