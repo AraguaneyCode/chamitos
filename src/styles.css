@@ -199,6 +199,7 @@
  * white on accent 4.8:1; accent-text 5.42:1 (light) / 7.4:1 (dark); status colors ≥ 5:1 on their surfaces.
  */
 .admin {
+  --radius: 0.625rem; /* rounded-md 8px, -lg 10px, -xl 14px — iOS grouped-list proportions */
   --a-bg: #f2f2f7;
   --a-grouped: #ffffff;
   --a-elevated: #ffffff;

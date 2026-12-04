@@ -30,6 +30,26 @@ import { Route as SitePSlugRouteImport } from './routes/_site/p.$slug'
 import { Route as SitePedidoTokenRouteImport } from './routes/_site/pedido.$token'
 import { Route as SiteProductosSlugRouteImport } from './routes/_site/productos.$slug'
 import { Route as AdminAuthedIndexRouteImport } from './routes/admin/_authed/index'
+import { Route as AdminAuthedCatalogoRouteImport } from './routes/admin/_authed/catalogo'
+import { Route as AdminAuthedAjustesIndexRouteImport } from './routes/admin/_authed/ajustes/index'
+import { Route as AdminAuthedAjustesCuentaRouteImport } from './routes/admin/_authed/ajustes/cuenta'
+import { Route as AdminAuthedAjustesEntregaRouteImport } from './routes/admin/_authed/ajustes/entrega'
+import { Route as AdminAuthedAjustesGeneralRouteImport } from './routes/admin/_authed/ajustes/general'
+import { Route as AdminAuthedAjustesPagoRouteImport } from './routes/admin/_authed/ajustes/pago'
+import { Route as AdminAuthedAjustesSuscriptoresRouteImport } from './routes/admin/_authed/ajustes/suscriptores'
+import { Route as AdminAuthedAjustesUsuariosRouteImport } from './routes/admin/_authed/ajustes/usuarios'
+import { Route as AdminAuthedAjustesWhatsappRouteImport } from './routes/admin/_authed/ajustes/whatsapp'
+import { Route as AdminAuthedPedidosIndexRouteImport } from './routes/admin/_authed/pedidos/index'
+import { Route as AdminAuthedPedidosNumberRouteImport } from './routes/admin/_authed/pedidos/$number'
+import { Route as AdminAuthedProductosIndexRouteImport } from './routes/admin/_authed/productos/index'
+import { Route as AdminAuthedProductosIdRouteImport } from './routes/admin/_authed/productos/$id'
+import { Route as AdminAuthedSitioIndexRouteImport } from './routes/admin/_authed/sitio/index'
+import { Route as AdminAuthedSitioInicioRouteImport } from './routes/admin/_authed/sitio/inicio'
+import { Route as AdminAuthedSitioInstagramRouteImport } from './routes/admin/_authed/sitio/instagram'
+import { Route as AdminAuthedSitioPieRouteImport } from './routes/admin/_authed/sitio/pie'
+import { Route as AdminAuthedSitioResenasRouteImport } from './routes/admin/_authed/sitio/resenas'
+import { Route as AdminAuthedSitioPaginasIndexRouteImport } from './routes/admin/_authed/sitio/paginas/index'
+import { Route as AdminAuthedSitioPaginasSlugRouteImport } from './routes/admin/_authed/sitio/paginas/$slug'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -134,6 +154,117 @@ const AdminAuthedIndexRoute = AdminAuthedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminAuthedRoute,
 } as any)
+const AdminAuthedCatalogoRoute = AdminAuthedCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedAjustesIndexRoute = AdminAuthedAjustesIndexRouteImport.update({
+  id: '/ajustes/',
+  path: '/ajustes/',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedAjustesCuentaRoute =
+  AdminAuthedAjustesCuentaRouteImport.update({
+    id: '/ajustes/cuenta',
+    path: '/ajustes/cuenta',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedAjustesEntregaRoute =
+  AdminAuthedAjustesEntregaRouteImport.update({
+    id: '/ajustes/entrega',
+    path: '/ajustes/entrega',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedAjustesGeneralRoute =
+  AdminAuthedAjustesGeneralRouteImport.update({
+    id: '/ajustes/general',
+    path: '/ajustes/general',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedAjustesPagoRoute = AdminAuthedAjustesPagoRouteImport.update({
+  id: '/ajustes/pago',
+  path: '/ajustes/pago',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedAjustesSuscriptoresRoute =
+  AdminAuthedAjustesSuscriptoresRouteImport.update({
+    id: '/ajustes/suscriptores',
+    path: '/ajustes/suscriptores',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedAjustesUsuariosRoute =
+  AdminAuthedAjustesUsuariosRouteImport.update({
+    id: '/ajustes/usuarios',
+    path: '/ajustes/usuarios',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedAjustesWhatsappRoute =
+  AdminAuthedAjustesWhatsappRouteImport.update({
+    id: '/ajustes/whatsapp',
+    path: '/ajustes/whatsapp',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedPedidosIndexRoute = AdminAuthedPedidosIndexRouteImport.update({
+  id: '/pedidos/',
+  path: '/pedidos/',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedPedidosNumberRoute =
+  AdminAuthedPedidosNumberRouteImport.update({
+    id: '/pedidos/$number',
+    path: '/pedidos/$number',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedProductosIndexRoute =
+  AdminAuthedProductosIndexRouteImport.update({
+    id: '/productos/',
+    path: '/productos/',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedProductosIdRoute = AdminAuthedProductosIdRouteImport.update({
+  id: '/productos/$id',
+  path: '/productos/$id',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedSitioIndexRoute = AdminAuthedSitioIndexRouteImport.update({
+  id: '/sitio/',
+  path: '/sitio/',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedSitioInicioRoute = AdminAuthedSitioInicioRouteImport.update({
+  id: '/sitio/inicio',
+  path: '/sitio/inicio',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedSitioInstagramRoute =
+  AdminAuthedSitioInstagramRouteImport.update({
+    id: '/sitio/instagram',
+    path: '/sitio/instagram',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedSitioPieRoute = AdminAuthedSitioPieRouteImport.update({
+  id: '/sitio/pie',
+  path: '/sitio/pie',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedSitioResenasRoute = AdminAuthedSitioResenasRouteImport.update({
+  id: '/sitio/resenas',
+  path: '/sitio/resenas',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
+const AdminAuthedSitioPaginasIndexRoute =
+  AdminAuthedSitioPaginasIndexRouteImport.update({
+    id: '/sitio/paginas/',
+    path: '/sitio/paginas/',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
+const AdminAuthedSitioPaginasSlugRoute =
+  AdminAuthedSitioPaginasSlugRouteImport.update({
+    id: '/sitio/paginas/$slug',
+    path: '/sitio/paginas/$slug',
+    getParentRoute: () => AdminAuthedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
@@ -154,7 +285,27 @@ export interface FileRoutesByFullPath {
   '/p/$slug': typeof SitePSlugRoute
   '/pedido/$token': typeof SitePedidoTokenRoute
   '/productos/$slug': typeof SiteProductosSlugRoute
+  '/admin/catalogo': typeof AdminAuthedCatalogoRoute
   '/admin/': typeof AdminAuthedIndexRoute
+  '/admin/ajustes/cuenta': typeof AdminAuthedAjustesCuentaRoute
+  '/admin/ajustes/entrega': typeof AdminAuthedAjustesEntregaRoute
+  '/admin/ajustes/general': typeof AdminAuthedAjustesGeneralRoute
+  '/admin/ajustes/pago': typeof AdminAuthedAjustesPagoRoute
+  '/admin/ajustes/suscriptores': typeof AdminAuthedAjustesSuscriptoresRoute
+  '/admin/ajustes/usuarios': typeof AdminAuthedAjustesUsuariosRoute
+  '/admin/ajustes/whatsapp': typeof AdminAuthedAjustesWhatsappRoute
+  '/admin/pedidos/$number': typeof AdminAuthedPedidosNumberRoute
+  '/admin/productos/$id': typeof AdminAuthedProductosIdRoute
+  '/admin/sitio/inicio': typeof AdminAuthedSitioInicioRoute
+  '/admin/sitio/instagram': typeof AdminAuthedSitioInstagramRoute
+  '/admin/sitio/pie': typeof AdminAuthedSitioPieRoute
+  '/admin/sitio/resenas': typeof AdminAuthedSitioResenasRoute
+  '/admin/ajustes/': typeof AdminAuthedAjustesIndexRoute
+  '/admin/pedidos/': typeof AdminAuthedPedidosIndexRoute
+  '/admin/productos/': typeof AdminAuthedProductosIndexRoute
+  '/admin/sitio/': typeof AdminAuthedSitioIndexRoute
+  '/admin/sitio/paginas/$slug': typeof AdminAuthedSitioPaginasSlugRoute
+  '/admin/sitio/paginas/': typeof AdminAuthedSitioPaginasIndexRoute
 }
 export interface FileRoutesByTo {
   '/admin': typeof AdminAuthedIndexRoute
@@ -175,6 +326,26 @@ export interface FileRoutesByTo {
   '/p/$slug': typeof SitePSlugRoute
   '/pedido/$token': typeof SitePedidoTokenRoute
   '/productos/$slug': typeof SiteProductosSlugRoute
+  '/admin/catalogo': typeof AdminAuthedCatalogoRoute
+  '/admin/ajustes/cuenta': typeof AdminAuthedAjustesCuentaRoute
+  '/admin/ajustes/entrega': typeof AdminAuthedAjustesEntregaRoute
+  '/admin/ajustes/general': typeof AdminAuthedAjustesGeneralRoute
+  '/admin/ajustes/pago': typeof AdminAuthedAjustesPagoRoute
+  '/admin/ajustes/suscriptores': typeof AdminAuthedAjustesSuscriptoresRoute
+  '/admin/ajustes/usuarios': typeof AdminAuthedAjustesUsuariosRoute
+  '/admin/ajustes/whatsapp': typeof AdminAuthedAjustesWhatsappRoute
+  '/admin/pedidos/$number': typeof AdminAuthedPedidosNumberRoute
+  '/admin/productos/$id': typeof AdminAuthedProductosIdRoute
+  '/admin/sitio/inicio': typeof AdminAuthedSitioInicioRoute
+  '/admin/sitio/instagram': typeof AdminAuthedSitioInstagramRoute
+  '/admin/sitio/pie': typeof AdminAuthedSitioPieRoute
+  '/admin/sitio/resenas': typeof AdminAuthedSitioResenasRoute
+  '/admin/ajustes': typeof AdminAuthedAjustesIndexRoute
+  '/admin/pedidos': typeof AdminAuthedPedidosIndexRoute
+  '/admin/productos': typeof AdminAuthedProductosIndexRoute
+  '/admin/sitio': typeof AdminAuthedSitioIndexRoute
+  '/admin/sitio/paginas/$slug': typeof AdminAuthedSitioPaginasSlugRoute
+  '/admin/sitio/paginas': typeof AdminAuthedSitioPaginasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -198,7 +369,27 @@ export interface FileRoutesById {
   '/_site/p/$slug': typeof SitePSlugRoute
   '/_site/pedido/$token': typeof SitePedidoTokenRoute
   '/_site/productos/$slug': typeof SiteProductosSlugRoute
+  '/admin/_authed/catalogo': typeof AdminAuthedCatalogoRoute
   '/admin/_authed/': typeof AdminAuthedIndexRoute
+  '/admin/_authed/ajustes/cuenta': typeof AdminAuthedAjustesCuentaRoute
+  '/admin/_authed/ajustes/entrega': typeof AdminAuthedAjustesEntregaRoute
+  '/admin/_authed/ajustes/general': typeof AdminAuthedAjustesGeneralRoute
+  '/admin/_authed/ajustes/pago': typeof AdminAuthedAjustesPagoRoute
+  '/admin/_authed/ajustes/suscriptores': typeof AdminAuthedAjustesSuscriptoresRoute
+  '/admin/_authed/ajustes/usuarios': typeof AdminAuthedAjustesUsuariosRoute
+  '/admin/_authed/ajustes/whatsapp': typeof AdminAuthedAjustesWhatsappRoute
+  '/admin/_authed/pedidos/$number': typeof AdminAuthedPedidosNumberRoute
+  '/admin/_authed/productos/$id': typeof AdminAuthedProductosIdRoute
+  '/admin/_authed/sitio/inicio': typeof AdminAuthedSitioInicioRoute
+  '/admin/_authed/sitio/instagram': typeof AdminAuthedSitioInstagramRoute
+  '/admin/_authed/sitio/pie': typeof AdminAuthedSitioPieRoute
+  '/admin/_authed/sitio/resenas': typeof AdminAuthedSitioResenasRoute
+  '/admin/_authed/ajustes/': typeof AdminAuthedAjustesIndexRoute
+  '/admin/_authed/pedidos/': typeof AdminAuthedPedidosIndexRoute
+  '/admin/_authed/productos/': typeof AdminAuthedProductosIndexRoute
+  '/admin/_authed/sitio/': typeof AdminAuthedSitioIndexRoute
+  '/admin/_authed/sitio/paginas/$slug': typeof AdminAuthedSitioPaginasSlugRoute
+  '/admin/_authed/sitio/paginas/': typeof AdminAuthedSitioPaginasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -221,7 +412,27 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/pedido/$token'
     | '/productos/$slug'
+    | '/admin/catalogo'
     | '/admin/'
+    | '/admin/ajustes/cuenta'
+    | '/admin/ajustes/entrega'
+    | '/admin/ajustes/general'
+    | '/admin/ajustes/pago'
+    | '/admin/ajustes/suscriptores'
+    | '/admin/ajustes/usuarios'
+    | '/admin/ajustes/whatsapp'
+    | '/admin/pedidos/$number'
+    | '/admin/productos/$id'
+    | '/admin/sitio/inicio'
+    | '/admin/sitio/instagram'
+    | '/admin/sitio/pie'
+    | '/admin/sitio/resenas'
+    | '/admin/ajustes/'
+    | '/admin/pedidos/'
+    | '/admin/productos/'
+    | '/admin/sitio/'
+    | '/admin/sitio/paginas/$slug'
+    | '/admin/sitio/paginas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
@@ -242,6 +453,26 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/pedido/$token'
     | '/productos/$slug'
+    | '/admin/catalogo'
+    | '/admin/ajustes/cuenta'
+    | '/admin/ajustes/entrega'
+    | '/admin/ajustes/general'
+    | '/admin/ajustes/pago'
+    | '/admin/ajustes/suscriptores'
+    | '/admin/ajustes/usuarios'
+    | '/admin/ajustes/whatsapp'
+    | '/admin/pedidos/$number'
+    | '/admin/productos/$id'
+    | '/admin/sitio/inicio'
+    | '/admin/sitio/instagram'
+    | '/admin/sitio/pie'
+    | '/admin/sitio/resenas'
+    | '/admin/ajustes'
+    | '/admin/pedidos'
+    | '/admin/productos'
+    | '/admin/sitio'
+    | '/admin/sitio/paginas/$slug'
+    | '/admin/sitio/paginas'
   id:
     | '__root__'
     | '/admin'
@@ -264,7 +495,27 @@ export interface FileRouteTypes {
     | '/_site/p/$slug'
     | '/_site/pedido/$token'
     | '/_site/productos/$slug'
+    | '/admin/_authed/catalogo'
     | '/admin/_authed/'
+    | '/admin/_authed/ajustes/cuenta'
+    | '/admin/_authed/ajustes/entrega'
+    | '/admin/_authed/ajustes/general'
+    | '/admin/_authed/ajustes/pago'
+    | '/admin/_authed/ajustes/suscriptores'
+    | '/admin/_authed/ajustes/usuarios'
+    | '/admin/_authed/ajustes/whatsapp'
+    | '/admin/_authed/pedidos/$number'
+    | '/admin/_authed/productos/$id'
+    | '/admin/_authed/sitio/inicio'
+    | '/admin/_authed/sitio/instagram'
+    | '/admin/_authed/sitio/pie'
+    | '/admin/_authed/sitio/resenas'
+    | '/admin/_authed/ajustes/'
+    | '/admin/_authed/pedidos/'
+    | '/admin/_authed/productos/'
+    | '/admin/_authed/sitio/'
+    | '/admin/_authed/sitio/paginas/$slug'
+    | '/admin/_authed/sitio/paginas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -428,15 +679,195 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuthedIndexRouteImport
       parentRoute: typeof AdminAuthedRoute
     }
+    '/admin/_authed/catalogo': {
+      id: '/admin/_authed/catalogo'
+      path: '/catalogo'
+      fullPath: '/admin/catalogo'
+      preLoaderRoute: typeof AdminAuthedCatalogoRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/': {
+      id: '/admin/_authed/ajustes/'
+      path: '/ajustes'
+      fullPath: '/admin/ajustes/'
+      preLoaderRoute: typeof AdminAuthedAjustesIndexRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/cuenta': {
+      id: '/admin/_authed/ajustes/cuenta'
+      path: '/ajustes/cuenta'
+      fullPath: '/admin/ajustes/cuenta'
+      preLoaderRoute: typeof AdminAuthedAjustesCuentaRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/entrega': {
+      id: '/admin/_authed/ajustes/entrega'
+      path: '/ajustes/entrega'
+      fullPath: '/admin/ajustes/entrega'
+      preLoaderRoute: typeof AdminAuthedAjustesEntregaRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/general': {
+      id: '/admin/_authed/ajustes/general'
+      path: '/ajustes/general'
+      fullPath: '/admin/ajustes/general'
+      preLoaderRoute: typeof AdminAuthedAjustesGeneralRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/pago': {
+      id: '/admin/_authed/ajustes/pago'
+      path: '/ajustes/pago'
+      fullPath: '/admin/ajustes/pago'
+      preLoaderRoute: typeof AdminAuthedAjustesPagoRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/suscriptores': {
+      id: '/admin/_authed/ajustes/suscriptores'
+      path: '/ajustes/suscriptores'
+      fullPath: '/admin/ajustes/suscriptores'
+      preLoaderRoute: typeof AdminAuthedAjustesSuscriptoresRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/usuarios': {
+      id: '/admin/_authed/ajustes/usuarios'
+      path: '/ajustes/usuarios'
+      fullPath: '/admin/ajustes/usuarios'
+      preLoaderRoute: typeof AdminAuthedAjustesUsuariosRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/ajustes/whatsapp': {
+      id: '/admin/_authed/ajustes/whatsapp'
+      path: '/ajustes/whatsapp'
+      fullPath: '/admin/ajustes/whatsapp'
+      preLoaderRoute: typeof AdminAuthedAjustesWhatsappRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/pedidos/': {
+      id: '/admin/_authed/pedidos/'
+      path: '/pedidos'
+      fullPath: '/admin/pedidos/'
+      preLoaderRoute: typeof AdminAuthedPedidosIndexRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/pedidos/$number': {
+      id: '/admin/_authed/pedidos/$number'
+      path: '/pedidos/$number'
+      fullPath: '/admin/pedidos/$number'
+      preLoaderRoute: typeof AdminAuthedPedidosNumberRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/productos/': {
+      id: '/admin/_authed/productos/'
+      path: '/productos'
+      fullPath: '/admin/productos/'
+      preLoaderRoute: typeof AdminAuthedProductosIndexRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/productos/$id': {
+      id: '/admin/_authed/productos/$id'
+      path: '/productos/$id'
+      fullPath: '/admin/productos/$id'
+      preLoaderRoute: typeof AdminAuthedProductosIdRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/': {
+      id: '/admin/_authed/sitio/'
+      path: '/sitio'
+      fullPath: '/admin/sitio/'
+      preLoaderRoute: typeof AdminAuthedSitioIndexRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/inicio': {
+      id: '/admin/_authed/sitio/inicio'
+      path: '/sitio/inicio'
+      fullPath: '/admin/sitio/inicio'
+      preLoaderRoute: typeof AdminAuthedSitioInicioRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/instagram': {
+      id: '/admin/_authed/sitio/instagram'
+      path: '/sitio/instagram'
+      fullPath: '/admin/sitio/instagram'
+      preLoaderRoute: typeof AdminAuthedSitioInstagramRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/pie': {
+      id: '/admin/_authed/sitio/pie'
+      path: '/sitio/pie'
+      fullPath: '/admin/sitio/pie'
+      preLoaderRoute: typeof AdminAuthedSitioPieRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/resenas': {
+      id: '/admin/_authed/sitio/resenas'
+      path: '/sitio/resenas'
+      fullPath: '/admin/sitio/resenas'
+      preLoaderRoute: typeof AdminAuthedSitioResenasRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/paginas/': {
+      id: '/admin/_authed/sitio/paginas/'
+      path: '/sitio/paginas'
+      fullPath: '/admin/sitio/paginas/'
+      preLoaderRoute: typeof AdminAuthedSitioPaginasIndexRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
+    '/admin/_authed/sitio/paginas/$slug': {
+      id: '/admin/_authed/sitio/paginas/$slug'
+      path: '/sitio/paginas/$slug'
+      fullPath: '/admin/sitio/paginas/$slug'
+      preLoaderRoute: typeof AdminAuthedSitioPaginasSlugRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
   }
 }
 
 interface AdminAuthedRouteChildren {
+  AdminAuthedCatalogoRoute: typeof AdminAuthedCatalogoRoute
   AdminAuthedIndexRoute: typeof AdminAuthedIndexRoute
+  AdminAuthedAjustesCuentaRoute: typeof AdminAuthedAjustesCuentaRoute
+  AdminAuthedAjustesEntregaRoute: typeof AdminAuthedAjustesEntregaRoute
+  AdminAuthedAjustesGeneralRoute: typeof AdminAuthedAjustesGeneralRoute
+  AdminAuthedAjustesPagoRoute: typeof AdminAuthedAjustesPagoRoute
+  AdminAuthedAjustesSuscriptoresRoute: typeof AdminAuthedAjustesSuscriptoresRoute
+  AdminAuthedAjustesUsuariosRoute: typeof AdminAuthedAjustesUsuariosRoute
+  AdminAuthedAjustesWhatsappRoute: typeof AdminAuthedAjustesWhatsappRoute
+  AdminAuthedPedidosNumberRoute: typeof AdminAuthedPedidosNumberRoute
+  AdminAuthedProductosIdRoute: typeof AdminAuthedProductosIdRoute
+  AdminAuthedSitioInicioRoute: typeof AdminAuthedSitioInicioRoute
+  AdminAuthedSitioInstagramRoute: typeof AdminAuthedSitioInstagramRoute
+  AdminAuthedSitioPieRoute: typeof AdminAuthedSitioPieRoute
+  AdminAuthedSitioResenasRoute: typeof AdminAuthedSitioResenasRoute
+  AdminAuthedAjustesIndexRoute: typeof AdminAuthedAjustesIndexRoute
+  AdminAuthedPedidosIndexRoute: typeof AdminAuthedPedidosIndexRoute
+  AdminAuthedProductosIndexRoute: typeof AdminAuthedProductosIndexRoute
+  AdminAuthedSitioIndexRoute: typeof AdminAuthedSitioIndexRoute
+  AdminAuthedSitioPaginasSlugRoute: typeof AdminAuthedSitioPaginasSlugRoute
+  AdminAuthedSitioPaginasIndexRoute: typeof AdminAuthedSitioPaginasIndexRoute
 }
 
 const AdminAuthedRouteChildren: AdminAuthedRouteChildren = {
+  AdminAuthedCatalogoRoute: AdminAuthedCatalogoRoute,
   AdminAuthedIndexRoute: AdminAuthedIndexRoute,
+  AdminAuthedAjustesCuentaRoute: AdminAuthedAjustesCuentaRoute,
+  AdminAuthedAjustesEntregaRoute: AdminAuthedAjustesEntregaRoute,
+  AdminAuthedAjustesGeneralRoute: AdminAuthedAjustesGeneralRoute,
+  AdminAuthedAjustesPagoRoute: AdminAuthedAjustesPagoRoute,
+  AdminAuthedAjustesSuscriptoresRoute: AdminAuthedAjustesSuscriptoresRoute,
+  AdminAuthedAjustesUsuariosRoute: AdminAuthedAjustesUsuariosRoute,
+  AdminAuthedAjustesWhatsappRoute: AdminAuthedAjustesWhatsappRoute,
+  AdminAuthedPedidosNumberRoute: AdminAuthedPedidosNumberRoute,
+  AdminAuthedProductosIdRoute: AdminAuthedProductosIdRoute,
+  AdminAuthedSitioInicioRoute: AdminAuthedSitioInicioRoute,
+  AdminAuthedSitioInstagramRoute: AdminAuthedSitioInstagramRoute,
+  AdminAuthedSitioPieRoute: AdminAuthedSitioPieRoute,
+  AdminAuthedSitioResenasRoute: AdminAuthedSitioResenasRoute,
+  AdminAuthedAjustesIndexRoute: AdminAuthedAjustesIndexRoute,
+  AdminAuthedPedidosIndexRoute: AdminAuthedPedidosIndexRoute,
+  AdminAuthedProductosIndexRoute: AdminAuthedProductosIndexRoute,
+  AdminAuthedSitioIndexRoute: AdminAuthedSitioIndexRoute,
+  AdminAuthedSitioPaginasSlugRoute: AdminAuthedSitioPaginasSlugRoute,
+  AdminAuthedSitioPaginasIndexRoute: AdminAuthedSitioPaginasIndexRoute,
 }
 
 const AdminAuthedRouteWithChildren = AdminAuthedRoute._addFileChildren(
