@@ -1,30 +1,12 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Kidloo — agent notes
 
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+- Package manager: **npm**. Node 22+.
+- Stack: TanStack Start (file routes in `src/routes`), Tailwind v4 (`src/styles.css`), shadcn/ui in `src/components/ui`.
+- Server-only code lives in `src/server/**` and files end in `.server.ts`; never import them from components.
+  UI reaches the server only through `createServerFn` functions in `src/server/fns/*.ts`.
+- Pure logic shared by client and server lives in `src/shared/`.
+- Money is integer cents (USD) everywhere; format with `formatMoney` (`$1.250,00`).
+- Public UI text is Spanish. Content comes from the database (admin CMS); only functional labels are hard-coded.
+- Database: MySQL via Drizzle. Change `src/server/db/schema.ts`, then `npm run db:generate`; never hand-edit generated migrations.
+- Secrets only in env vars (`.env.local` locally, Vercel settings in production). Never commit them.
+- Design spec: `docs/superpowers/specs/2026-12-04-marketplace-admin-cms-design.md`.
