@@ -9,19 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CartRouteImport } from './routes/cart'
-import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as SiteCarritoRouteImport } from './routes/_site/carrito'
+import { Route as SiteCheckoutRouteImport } from './routes/_site/checkout'
+import { Route as SiteContactoRouteImport } from './routes/_site/contacto'
+import { Route as SiteNosotrosRouteImport } from './routes/_site/nosotros'
+import { Route as SiteTiendaRouteImport } from './routes/_site/tienda'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as ApiUploadsRouteImport } from './routes/api/uploads'
 import { Route as FilesSplatRouteImport } from './routes/files.$'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
+import { Route as SitePSlugRouteImport } from './routes/_site/p.$slug'
+import { Route as SitePedidoTokenRouteImport } from './routes/_site/pedido.$token'
+import { Route as SiteProductosSlugRouteImport } from './routes/_site/productos.$slug'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -34,11 +42,6 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -47,6 +50,41 @@ const ContactRoute = ContactRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteCarritoRoute = SiteCarritoRouteImport.update({
+  id: '/carrito',
+  path: '/carrito',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteCheckoutRoute = SiteCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteContactoRoute = SiteContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteNosotrosRoute = SiteNosotrosRouteImport.update({
+  id: '/nosotros',
+  path: '/nosotros',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteTiendaRoute = SiteTiendaRouteImport.update({
+  id: '/tienda',
+  path: '/tienda',
+  getParentRoute: () => SiteRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiUploadsRoute = ApiUploadsRouteImport.update({
@@ -64,40 +102,80 @@ const ProductsIdRoute = ProductsIdRouteImport.update({
   path: '/products/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitePSlugRoute = SitePSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SitePedidoTokenRoute = SitePedidoTokenRouteImport.update({
+  id: '/pedido/$token',
+  path: '/pedido/$token',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteProductosSlugRoute = SiteProductosSlugRouteImport.update({
+  id: '/productos/$slug',
+  path: '/productos/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof SiteIndexRoute
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/shop': typeof ShopRoute
+  '/carrito': typeof SiteCarritoRoute
+  '/checkout': typeof SiteCheckoutRoute
+  '/contacto': typeof SiteContactoRoute
+  '/nosotros': typeof SiteNosotrosRoute
+  '/tienda': typeof SiteTiendaRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/uploads': typeof ApiUploadsRoute
   '/files/$': typeof FilesSplatRoute
   '/products/$id': typeof ProductsIdRoute
+  '/p/$slug': typeof SitePSlugRoute
+  '/pedido/$token': typeof SitePedidoTokenRoute
+  '/productos/$slug': typeof SiteProductosSlugRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/shop': typeof ShopRoute
+  '/carrito': typeof SiteCarritoRoute
+  '/checkout': typeof SiteCheckoutRoute
+  '/contacto': typeof SiteContactoRoute
+  '/nosotros': typeof SiteNosotrosRoute
+  '/tienda': typeof SiteTiendaRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/uploads': typeof ApiUploadsRoute
   '/files/$': typeof FilesSplatRoute
   '/products/$id': typeof ProductsIdRoute
+  '/': typeof SiteIndexRoute
+  '/p/$slug': typeof SitePSlugRoute
+  '/pedido/$token': typeof SitePedidoTokenRoute
+  '/productos/$slug': typeof SiteProductosSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_site': typeof SiteRouteWithChildren
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/shop': typeof ShopRoute
+  '/_site/carrito': typeof SiteCarritoRoute
+  '/_site/checkout': typeof SiteCheckoutRoute
+  '/_site/contacto': typeof SiteContactoRoute
+  '/_site/nosotros': typeof SiteNosotrosRoute
+  '/_site/tienda': typeof SiteTiendaRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/uploads': typeof ApiUploadsRoute
   '/files/$': typeof FilesSplatRoute
   '/products/$id': typeof ProductsIdRoute
+  '/_site/': typeof SiteIndexRoute
+  '/_site/p/$slug': typeof SitePSlugRoute
+  '/_site/pedido/$token': typeof SitePedidoTokenRoute
+  '/_site/productos/$slug': typeof SiteProductosSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,43 +183,68 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/cart'
-    | '/checkout'
     | '/contact'
     | '/shop'
+    | '/carrito'
+    | '/checkout'
+    | '/contacto'
+    | '/nosotros'
+    | '/tienda'
+    | '/admin/login'
     | '/api/uploads'
     | '/files/$'
     | '/products/$id'
+    | '/p/$slug'
+    | '/pedido/$token'
+    | '/productos/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/about'
     | '/cart'
-    | '/checkout'
     | '/contact'
     | '/shop'
+    | '/carrito'
+    | '/checkout'
+    | '/contacto'
+    | '/nosotros'
+    | '/tienda'
+    | '/admin/login'
     | '/api/uploads'
     | '/files/$'
     | '/products/$id'
+    | '/'
+    | '/p/$slug'
+    | '/pedido/$token'
+    | '/productos/$slug'
   id:
     | '__root__'
-    | '/'
+    | '/_site'
     | '/about'
     | '/cart'
-    | '/checkout'
     | '/contact'
     | '/shop'
+    | '/_site/carrito'
+    | '/_site/checkout'
+    | '/_site/contacto'
+    | '/_site/nosotros'
+    | '/_site/tienda'
+    | '/admin/login'
     | '/api/uploads'
     | '/files/$'
     | '/products/$id'
+    | '/_site/'
+    | '/_site/p/$slug'
+    | '/_site/pedido/$token'
+    | '/_site/productos/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  SiteRoute: typeof SiteRouteWithChildren
   AboutRoute: typeof AboutRoute
   CartRoute: typeof CartRoute
-  CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   ShopRoute: typeof ShopRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   ApiUploadsRoute: typeof ApiUploadsRoute
   FilesSplatRoute: typeof FilesSplatRoute
   ProductsIdRoute: typeof ProductsIdRoute
@@ -149,11 +252,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_site': {
+      id: '/_site'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof SiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -170,13 +273,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -189,6 +285,55 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/carrito': {
+      id: '/_site/carrito'
+      path: '/carrito'
+      fullPath: '/carrito'
+      preLoaderRoute: typeof SiteCarritoRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/checkout': {
+      id: '/_site/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof SiteCheckoutRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/contacto': {
+      id: '/_site/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof SiteContactoRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/nosotros': {
+      id: '/_site/nosotros'
+      path: '/nosotros'
+      fullPath: '/nosotros'
+      preLoaderRoute: typeof SiteNosotrosRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tienda': {
+      id: '/_site/tienda'
+      path: '/tienda'
+      fullPath: '/tienda'
+      preLoaderRoute: typeof SiteTiendaRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/uploads': {
@@ -212,16 +357,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_site/p/$slug': {
+      id: '/_site/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof SitePSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/pedido/$token': {
+      id: '/_site/pedido/$token'
+      path: '/pedido/$token'
+      fullPath: '/pedido/$token'
+      preLoaderRoute: typeof SitePedidoTokenRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/productos/$slug': {
+      id: '/_site/productos/$slug'
+      path: '/productos/$slug'
+      fullPath: '/productos/$slug'
+      preLoaderRoute: typeof SiteProductosSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
   }
 }
 
+interface SiteRouteChildren {
+  SiteCarritoRoute: typeof SiteCarritoRoute
+  SiteCheckoutRoute: typeof SiteCheckoutRoute
+  SiteContactoRoute: typeof SiteContactoRoute
+  SiteNosotrosRoute: typeof SiteNosotrosRoute
+  SiteTiendaRoute: typeof SiteTiendaRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+  SitePSlugRoute: typeof SitePSlugRoute
+  SitePedidoTokenRoute: typeof SitePedidoTokenRoute
+  SiteProductosSlugRoute: typeof SiteProductosSlugRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteCarritoRoute: SiteCarritoRoute,
+  SiteCheckoutRoute: SiteCheckoutRoute,
+  SiteContactoRoute: SiteContactoRoute,
+  SiteNosotrosRoute: SiteNosotrosRoute,
+  SiteTiendaRoute: SiteTiendaRoute,
+  SiteIndexRoute: SiteIndexRoute,
+  SitePSlugRoute: SitePSlugRoute,
+  SitePedidoTokenRoute: SitePedidoTokenRoute,
+  SiteProductosSlugRoute: SiteProductosSlugRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  SiteRoute: SiteRouteWithChildren,
   AboutRoute: AboutRoute,
   CartRoute: CartRoute,
-  CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   ShopRoute: ShopRoute,
+  AdminLoginRoute: AdminLoginRoute,
   ApiUploadsRoute: ApiUploadsRoute,
   FilesSplatRoute: FilesSplatRoute,
   ProductsIdRoute: ProductsIdRoute,
