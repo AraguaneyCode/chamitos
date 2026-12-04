@@ -80,3 +80,24 @@ export const adminInputSchema = z.object({
   password: z.string().min(10, "Mínimo 10 caracteres").max(200),
 });
 export type AdminInput = z.input<typeof adminInputSchema>;
+
+export const deliveryMethodInputSchema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().trim().min(1, "Escribe el nombre").max(120),
+  description: z.string().trim().max(500),
+  costCents: z.number().int().min(0).nullable(),
+  asksLocation: z.boolean(),
+  asksAddress: z.boolean(),
+  asksIdNumber: z.boolean(),
+  asksAgencyOffice: z.boolean(),
+  active: z.boolean(),
+});
+export type DeliveryMethodInput = z.input<typeof deliveryMethodInputSchema>;
+
+export const paymentMethodInputSchema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().trim().min(1, "Escribe el nombre").max(120),
+  instructions: z.string().trim().max(2000),
+  active: z.boolean(),
+});
+export type PaymentMethodInput = z.input<typeof paymentMethodInputSchema>;

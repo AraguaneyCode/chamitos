@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -23,6 +24,10 @@ export const getRouter = () => {
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
   });
+
+  // Streams the server's query cache into the HTML so the client hydrates with the same data
+  // the loaders fetched (no hydration mismatch, no second fetch).
+  setupRouterSsrQueryIntegration({ router, queryClient });
 
   return router;
 };

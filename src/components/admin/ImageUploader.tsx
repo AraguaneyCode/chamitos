@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { presignUpload } from "@/server/fns/admin-uploads";
 import type { ImageRef } from "@/shared/content";
+import { occurrenceIds } from "./ids";
 import { resizeImage } from "./image";
 import { SortableList } from "./SortableList";
 
@@ -85,7 +86,12 @@ export function ImageUploader({
       {value.length > 0 &&
         (max > 1 ? (
           <div className="divide-y divide-a-separator">
-            <SortableList items={value} getId={(v) => v.url} onReorder={onChange} renderItem={thumb} />
+            <SortableList
+              items={value.map((img, i) => ({ img, id: occurrenceIds(value.map((v) => v.url))[i]! }))}
+              getId={(x) => x.id}
+              onReorder={(next) => onChange(next.map((x) => x.img))}
+              renderItem={(x, i) => thumb(x.img, i)}
+            />
           </div>
         ) : (
           <div className="pl-4">{thumb(value[0]!, 0)}</div>

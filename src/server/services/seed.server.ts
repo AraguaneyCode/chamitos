@@ -38,7 +38,7 @@ export async function seed(db: Db, storage: StorageDriver, imagesDir: string): P
     const content: ContentMap = structuredClone(defaultContent);
     content["home.hero"].image = img.hero;
     content["home.offer"].image = img.age4;
-    content["home.instagram"].images = [img.p6, img.p3, img.hero, img.age4, img.age2, img.p6];
+    content["home.instagram"].images = [img.p6, img.p3, img.hero, img.age4, img.age2];
     await tx.insert(t.content).values(CONTENT_KEYS.map((key) => ({ key, value: content[key] })));
 
     const catIds = new Map<string, number>();
