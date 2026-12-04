@@ -95,10 +95,12 @@ export type AdminOrderListItem = {
   createdAt: string;
 };
 
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+
 export type OrderEventView = {
   id: number;
   type: "status" | "shipping" | "items" | "note";
-  data: Record<string, unknown>;
+  data: { [key: string]: Json };
   adminName: string | null;
   at: string;
 };

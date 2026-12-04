@@ -31,6 +31,7 @@ import { Route as SitePedidoTokenRouteImport } from './routes/_site/pedido.$toke
 import { Route as SiteProductosSlugRouteImport } from './routes/_site/productos.$slug'
 import { Route as AdminAuthedIndexRouteImport } from './routes/admin/_authed/index'
 import { Route as AdminAuthedCatalogoRouteImport } from './routes/admin/_authed/catalogo'
+import { Route as AdminAuthedPedidosRouteRouteImport } from './routes/admin/_authed/pedidos/route'
 import { Route as AdminAuthedAjustesIndexRouteImport } from './routes/admin/_authed/ajustes/index'
 import { Route as AdminAuthedAjustesCuentaRouteImport } from './routes/admin/_authed/ajustes/cuenta'
 import { Route as AdminAuthedAjustesEntregaRouteImport } from './routes/admin/_authed/ajustes/entrega'
@@ -159,6 +160,11 @@ const AdminAuthedCatalogoRoute = AdminAuthedCatalogoRouteImport.update({
   path: '/catalogo',
   getParentRoute: () => AdminAuthedRoute,
 } as any)
+const AdminAuthedPedidosRouteRoute = AdminAuthedPedidosRouteRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
 const AdminAuthedAjustesIndexRoute = AdminAuthedAjustesIndexRouteImport.update({
   id: '/ajustes/',
   path: '/ajustes/',
@@ -206,15 +212,15 @@ const AdminAuthedAjustesWhatsappRoute =
     getParentRoute: () => AdminAuthedRoute,
   } as any)
 const AdminAuthedPedidosIndexRoute = AdminAuthedPedidosIndexRouteImport.update({
-  id: '/pedidos/',
-  path: '/pedidos/',
-  getParentRoute: () => AdminAuthedRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAuthedPedidosRouteRoute,
 } as any)
 const AdminAuthedPedidosNumberRoute =
   AdminAuthedPedidosNumberRouteImport.update({
-    id: '/pedidos/$number',
-    path: '/pedidos/$number',
-    getParentRoute: () => AdminAuthedRoute,
+    id: '/$number',
+    path: '/$number',
+    getParentRoute: () => AdminAuthedPedidosRouteRoute,
   } as any)
 const AdminAuthedProductosIndexRoute =
   AdminAuthedProductosIndexRouteImport.update({
@@ -282,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/api/uploads': typeof ApiUploadsRoute
   '/files/$': typeof FilesSplatRoute
   '/products/$id': typeof ProductsIdRoute
+  '/admin/pedidos': typeof AdminAuthedPedidosRouteRouteWithChildren
   '/p/$slug': typeof SitePSlugRoute
   '/pedido/$token': typeof SitePedidoTokenRoute
   '/productos/$slug': typeof SiteProductosSlugRoute
@@ -366,6 +373,7 @@ export interface FileRoutesById {
   '/files/$': typeof FilesSplatRoute
   '/products/$id': typeof ProductsIdRoute
   '/_site/': typeof SiteIndexRoute
+  '/admin/_authed/pedidos': typeof AdminAuthedPedidosRouteRouteWithChildren
   '/_site/p/$slug': typeof SitePSlugRoute
   '/_site/pedido/$token': typeof SitePedidoTokenRoute
   '/_site/productos/$slug': typeof SiteProductosSlugRoute
@@ -409,6 +417,7 @@ export interface FileRouteTypes {
     | '/api/uploads'
     | '/files/$'
     | '/products/$id'
+    | '/admin/pedidos'
     | '/p/$slug'
     | '/pedido/$token'
     | '/productos/$slug'
@@ -492,6 +501,7 @@ export interface FileRouteTypes {
     | '/files/$'
     | '/products/$id'
     | '/_site/'
+    | '/admin/_authed/pedidos'
     | '/_site/p/$slug'
     | '/_site/pedido/$token'
     | '/_site/productos/$slug'
@@ -686,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuthedCatalogoRouteImport
       parentRoute: typeof AdminAuthedRoute
     }
+    '/admin/_authed/pedidos': {
+      id: '/admin/_authed/pedidos'
+      path: '/pedidos'
+      fullPath: '/admin/pedidos'
+      preLoaderRoute: typeof AdminAuthedPedidosRouteRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
     '/admin/_authed/ajustes/': {
       id: '/admin/_authed/ajustes/'
       path: '/ajustes'
@@ -744,17 +761,17 @@ declare module '@tanstack/react-router' {
     }
     '/admin/_authed/pedidos/': {
       id: '/admin/_authed/pedidos/'
-      path: '/pedidos'
+      path: '/'
       fullPath: '/admin/pedidos/'
       preLoaderRoute: typeof AdminAuthedPedidosIndexRouteImport
-      parentRoute: typeof AdminAuthedRoute
+      parentRoute: typeof AdminAuthedPedidosRouteRoute
     }
     '/admin/_authed/pedidos/$number': {
       id: '/admin/_authed/pedidos/$number'
-      path: '/pedidos/$number'
+      path: '/$number'
       fullPath: '/admin/pedidos/$number'
       preLoaderRoute: typeof AdminAuthedPedidosNumberRouteImport
-      parentRoute: typeof AdminAuthedRoute
+      parentRoute: typeof AdminAuthedPedidosRouteRoute
     }
     '/admin/_authed/productos/': {
       id: '/admin/_authed/productos/'
@@ -822,7 +839,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminAuthedPedidosRouteRouteChildren {
+  AdminAuthedPedidosNumberRoute: typeof AdminAuthedPedidosNumberRoute
+  AdminAuthedPedidosIndexRoute: typeof AdminAuthedPedidosIndexRoute
+}
+
+const AdminAuthedPedidosRouteRouteChildren: AdminAuthedPedidosRouteRouteChildren =
+  {
+    AdminAuthedPedidosNumberRoute: AdminAuthedPedidosNumberRoute,
+    AdminAuthedPedidosIndexRoute: AdminAuthedPedidosIndexRoute,
+  }
+
+const AdminAuthedPedidosRouteRouteWithChildren =
+  AdminAuthedPedidosRouteRoute._addFileChildren(
+    AdminAuthedPedidosRouteRouteChildren,
+  )
+
 interface AdminAuthedRouteChildren {
+  AdminAuthedPedidosRouteRoute: typeof AdminAuthedPedidosRouteRouteWithChildren
   AdminAuthedCatalogoRoute: typeof AdminAuthedCatalogoRoute
   AdminAuthedIndexRoute: typeof AdminAuthedIndexRoute
   AdminAuthedAjustesCuentaRoute: typeof AdminAuthedAjustesCuentaRoute
@@ -832,14 +866,12 @@ interface AdminAuthedRouteChildren {
   AdminAuthedAjustesSuscriptoresRoute: typeof AdminAuthedAjustesSuscriptoresRoute
   AdminAuthedAjustesUsuariosRoute: typeof AdminAuthedAjustesUsuariosRoute
   AdminAuthedAjustesWhatsappRoute: typeof AdminAuthedAjustesWhatsappRoute
-  AdminAuthedPedidosNumberRoute: typeof AdminAuthedPedidosNumberRoute
   AdminAuthedProductosIdRoute: typeof AdminAuthedProductosIdRoute
   AdminAuthedSitioInicioRoute: typeof AdminAuthedSitioInicioRoute
   AdminAuthedSitioInstagramRoute: typeof AdminAuthedSitioInstagramRoute
   AdminAuthedSitioPieRoute: typeof AdminAuthedSitioPieRoute
   AdminAuthedSitioResenasRoute: typeof AdminAuthedSitioResenasRoute
   AdminAuthedAjustesIndexRoute: typeof AdminAuthedAjustesIndexRoute
-  AdminAuthedPedidosIndexRoute: typeof AdminAuthedPedidosIndexRoute
   AdminAuthedProductosIndexRoute: typeof AdminAuthedProductosIndexRoute
   AdminAuthedSitioIndexRoute: typeof AdminAuthedSitioIndexRoute
   AdminAuthedSitioPaginasSlugRoute: typeof AdminAuthedSitioPaginasSlugRoute
@@ -847,6 +879,7 @@ interface AdminAuthedRouteChildren {
 }
 
 const AdminAuthedRouteChildren: AdminAuthedRouteChildren = {
+  AdminAuthedPedidosRouteRoute: AdminAuthedPedidosRouteRouteWithChildren,
   AdminAuthedCatalogoRoute: AdminAuthedCatalogoRoute,
   AdminAuthedIndexRoute: AdminAuthedIndexRoute,
   AdminAuthedAjustesCuentaRoute: AdminAuthedAjustesCuentaRoute,
@@ -856,14 +889,12 @@ const AdminAuthedRouteChildren: AdminAuthedRouteChildren = {
   AdminAuthedAjustesSuscriptoresRoute: AdminAuthedAjustesSuscriptoresRoute,
   AdminAuthedAjustesUsuariosRoute: AdminAuthedAjustesUsuariosRoute,
   AdminAuthedAjustesWhatsappRoute: AdminAuthedAjustesWhatsappRoute,
-  AdminAuthedPedidosNumberRoute: AdminAuthedPedidosNumberRoute,
   AdminAuthedProductosIdRoute: AdminAuthedProductosIdRoute,
   AdminAuthedSitioInicioRoute: AdminAuthedSitioInicioRoute,
   AdminAuthedSitioInstagramRoute: AdminAuthedSitioInstagramRoute,
   AdminAuthedSitioPieRoute: AdminAuthedSitioPieRoute,
   AdminAuthedSitioResenasRoute: AdminAuthedSitioResenasRoute,
   AdminAuthedAjustesIndexRoute: AdminAuthedAjustesIndexRoute,
-  AdminAuthedPedidosIndexRoute: AdminAuthedPedidosIndexRoute,
   AdminAuthedProductosIndexRoute: AdminAuthedProductosIndexRoute,
   AdminAuthedSitioIndexRoute: AdminAuthedSitioIndexRoute,
   AdminAuthedSitioPaginasSlugRoute: AdminAuthedSitioPaginasSlugRoute,
