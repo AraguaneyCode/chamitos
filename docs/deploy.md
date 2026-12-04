@@ -93,6 +93,8 @@ whenever a release includes a new file in `drizzle/`.
 - **Ajustes › Pago:** replace the "(por configurar)" placeholders with real Pago Móvil / Zelle data.
 - **Ajustes › Entrega:** costs and the data each option asks for.
 - **Ajustes › General:** contact data, Instagram, logo.
+- **Upload test:** in Productos, add a photo to any product and save. If the upload fails, check the
+  bucket CORS rule (step 2) and that the Spaces key can write to the bucket.
 - Place a test order from your phone; cancel it afterwards in **Pedidos**.
 
 ## Password reset

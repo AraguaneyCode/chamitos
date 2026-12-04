@@ -29,6 +29,7 @@ export const checkoutSchema = z.object({
   phone: z
     .string()
     .trim()
+    .max(40, "El teléfono es demasiado largo; escribe solo el número")
     .refine(
       (v) => normalizeVePhone(v) !== null,
       "Escribe un teléfono válido, por ejemplo 0414-1234567",
@@ -42,6 +43,8 @@ export const checkoutSchema = z.object({
   idNumber: optionalText(20),
   agencyOffice: optionalText(200),
   note: optionalText(1000),
+  /** Delivery cost the customer saw (null = "a convenir"); a mismatch is reported. */
+  expectedShippingCents: z.number().int().min(0).nullable().optional(),
   /** Honeypot: real customers never fill this. */
   website: z.string().optional(),
   lines: z
@@ -50,6 +53,8 @@ export const checkoutSchema = z.object({
         productId: z.number().int().positive(),
         size: z.string().min(1).max(40),
         qty: z.number().int().min(1).max(20),
+        /** Price the customer saw; a mismatch is reported instead of silently charged. */
+        unitPriceCents: z.number().int().min(0).optional(),
       }),
     )
     .min(1)

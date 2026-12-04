@@ -33,7 +33,13 @@ export function useCartView() {
     cart,
     lines,
     loading: ids.length > 0 && q.isPending,
-    validLines: valid.map(({ productId, size, qty }) => ({ productId, size, qty })),
+    // The price the customer is looking at travels with the order so the server can flag changes.
+    validLines: valid.map(({ productId, size, qty, product }) => ({
+      productId,
+      size,
+      qty,
+      unitPriceCents: product!.priceCents,
+    })),
     subtotalCents: valid.reduce((a, l) => a + l.lineTotalCents, 0),
     hasProblems: lines.some((l) => l.problem),
     refetch: () => q.refetch(),

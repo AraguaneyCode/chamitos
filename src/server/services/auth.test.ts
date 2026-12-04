@@ -104,6 +104,16 @@ describe("auth", () => {
     expect(await getSessionUser(db, r.token)).toBeNull();
   });
 
+  it("changing the password signs out every other session but keeps the current one", async () => {
+    const a = await login(db, "owner@kidloo.test", PW, "1.1.1.1");
+    const b = await login(db, "owner@kidloo.test", PW, "1.1.1.2");
+    if (!a.ok || !b.ok) throw new Error("login");
+    const [u] = await db.select().from(adminUsers).where(eq(adminUsers.email, "owner@kidloo.test"));
+    expect(await changePassword(db, u!.id, PW, "nueva-clave-123", a.token)).toBe(true);
+    expect(await getSessionUser(db, a.token)).not.toBeNull();
+    expect(await getSessionUser(db, b.token)).toBeNull();
+  });
+
   it("changePassword requires the current one and a 10+ char new one", async () => {
     const [u] = await db.select().from(adminUsers).where(eq(adminUsers.email, "owner@kidloo.test"));
     expect(await changePassword(db, u!.id, "wrong", "nueva-clave-123")).toBe(false);

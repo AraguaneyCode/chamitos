@@ -27,3 +27,16 @@ export async function hitRateLimit(
     .where(eq(rateLimits.key, key));
   return (row?.count ?? 0) <= limit;
 }
+
+/** Read-only check: would the next hit exceed the limit? (Pair with hitRateLimit on success.) */
+export async function isRateLimited(
+  db: Db,
+  key: string,
+  limit: number,
+  windowSec: number,
+): Promise<boolean> {
+  const [row] = await db.select().from(rateLimits).where(eq(rateLimits.key, key));
+  if (!row) return false;
+  const windowOpen = row.windowStart.getTime() > Date.now() - windowSec * 1000;
+  return windowOpen && row.count >= limit;
+}

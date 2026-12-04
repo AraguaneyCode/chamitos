@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, ne } from "drizzle-orm";
 
 import type { AdminUser } from "@/shared/types";
 import type { Db } from "../db/client.server";
@@ -82,6 +82,8 @@ export async function changePassword(
   userId: number,
   current: string,
   next: string,
+  /** The session making the change stays signed in; every other session is revoked. */
+  keepToken?: string,
 ): Promise<boolean> {
   if (next.length < 10) return false;
   const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, userId));
@@ -90,5 +92,13 @@ export async function changePassword(
     .update(adminUsers)
     .set({ passwordHash: await hashPassword(next) })
     .where(eq(adminUsers.id, userId));
+  await db
+    .delete(adminSessions)
+    .where(
+      and(
+        eq(adminSessions.adminUserId, userId),
+        keepToken ? ne(adminSessions.tokenHash, hashToken(keepToken)) : undefined,
+      ),
+    );
   return true;
 }

@@ -51,5 +51,11 @@ export const changePasswordFn = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .inputValidator(z.object({ current: z.string().max(200), next: z.string().min(10).max(200) }))
   .handler(async ({ data, context }) => ({
-    ok: await changePassword(getDb(), context.admin.id, data.current, data.next),
+    ok: await changePassword(
+      getDb(),
+      context.admin.id,
+      data.current,
+      data.next,
+      getCookie(SESSION_COOKIE),
+    ),
   }));

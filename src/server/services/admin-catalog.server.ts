@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, isNull, like, ne, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, like, ne, or, type SQL } from "drizzle-orm";
 
 import {
   productInputSchema,
@@ -162,7 +162,11 @@ export async function saveProduct(
     );
     return productId;
   });
-  return { product: (await getAdminProduct(db, id))!, removedKeys };
+  const used = await keysStillUsed(db, removedKeys);
+  return {
+    product: (await getAdminProduct(db, id))!,
+    removedKeys: removedKeys.filter((k) => !used.has(k)),
+  };
 }
 
 export async function setArchived(db: Db, id: number, archived: boolean): Promise<void> {
@@ -261,3 +265,37 @@ async function deleteTaxon(
 }
 export const deleteCategory = (db: Db, id: number) => deleteTaxon(db, "categories", id);
 export const deleteAgeGroup = (db: Db, id: number) => deleteTaxon(db, "ageGroups", id);
+
+/**
+ * Storage keys that something else still points at. Seed images are shared by several products,
+ * age-group tiles and CMS blocks, so a key is only safe to delete when nothing references it.
+ */
+export async function keysStillUsed(db: Db, keys: string[]): Promise<Set<string>> {
+  const used = new Set<string>();
+  if (!keys.length) return used;
+  const [imgs, cats, ages, contentRows, pageRows, [store]] = await Promise.all([
+    db
+      .select({ k: t.productImages.storageKey })
+      .from(t.productImages)
+      .where(inArray(t.productImages.storageKey, keys)),
+    db
+      .select({ k: t.categories.imageKey })
+      .from(t.categories)
+      .where(inArray(t.categories.imageKey, keys)),
+    db
+      .select({ k: t.ageGroups.imageKey })
+      .from(t.ageGroups)
+      .where(inArray(t.ageGroups.imageKey, keys)),
+    db.select({ v: t.content.value }).from(t.content),
+    db.select({ u: t.pages.imageUrl }).from(t.pages),
+    db.select({ u: t.settings.logoUrl }).from(t.settings),
+  ]);
+  for (const r of [...imgs, ...cats, ...ages]) if (r.k) used.add(r.k);
+  const text = [
+    JSON.stringify(contentRows.map((r) => r.v)),
+    ...pageRows.map((r) => r.u ?? ""),
+    store?.u ?? "",
+  ].join("\n");
+  for (const k of keys) if (text.includes(k)) used.add(k);
+  return used;
+}

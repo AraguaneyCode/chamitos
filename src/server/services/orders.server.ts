@@ -12,7 +12,7 @@ import { buildOrderMessage, waLink } from "@/shared/whatsapp";
 import type { Db } from "../db/client.server";
 import * as t from "../db/schema";
 import { getCartProducts } from "./catalog.server";
-import { hitRateLimit } from "./rate-limit.server";
+import { hitRateLimit, isRateLimited } from "./rate-limit.server";
 import { getSettingsRow } from "./settings.server";
 
 export const ORDER_RATE_LIMIT = { limit: 10, windowSec: 3600 };
@@ -35,9 +35,9 @@ export async function createOrder(
   ip: string,
 ): Promise<CreateOrderResult> {
   if (raw.website) return { ok: false, code: "INVALID" };
-  if (
-    !(await hitRateLimit(db, `order:${ip}`, ORDER_RATE_LIMIT.limit, ORDER_RATE_LIMIT.windowSec))
-  ) {
+  // Only successful orders count (many Venezuelan carriers share one public IP among users).
+  const rateKey = `order:${ip}`;
+  if (await isRateLimited(db, rateKey, ORDER_RATE_LIMIT.limit, ORDER_RATE_LIMIT.windowSec)) {
     return { ok: false, code: "RATE_LIMITED" };
   }
 
@@ -88,6 +88,10 @@ export async function createOrder(
       problems.push({ productId: l.productId, size: l.size, reason: "sold_out" });
       return [];
     }
+    if (l.unitPriceCents !== undefined && l.unitPriceCents !== p.priceCents) {
+      problems.push({ productId: l.productId, size: l.size, reason: "price_changed" });
+      return [];
+    }
     return [
       {
         productId: p.id,
@@ -99,7 +103,16 @@ export async function createOrder(
       },
     ];
   });
-  if (problems.length) return { ok: false, code: "LINES_CHANGED", lines: problems };
+  const shippingChanged =
+    input.expectedShippingCents !== undefined && input.expectedShippingCents !== delivery.costCents;
+  if (problems.length || shippingChanged) {
+    return {
+      ok: false,
+      code: "LINES_CHANGED",
+      lines: problems,
+      ...(shippingChanged ? { shippingChanged: true as const } : {}),
+    };
+  }
 
   // Only keep the fields this delivery method asks for (plus reference with an address).
   const wanted = new Set<CheckoutField>(requiredFieldsFor(delivery));
@@ -174,6 +187,7 @@ export async function createOrder(
     return { number, text };
   });
 
+  await hitRateLimit(db, rateKey, ORDER_RATE_LIMIT.limit, ORDER_RATE_LIMIT.windowSec);
   return { ok: true, number, token, whatsappUrl: waLink(store.whatsappNumber, text) };
 }
 

@@ -45,4 +45,9 @@ describe("checkoutSchema", () => {
     ).toBe(false));
   it("rejects invalid phone", () =>
     expect(checkoutSchema.safeParse({ ...base, phone: "123" }).success).toBe(false));
+  it("rejects a phone longer than the column (40)", () =>
+    expect(
+      checkoutSchema.safeParse({ ...base, phone: "0414-1234567 WhatsApp de mi esposo Juan Carlos" })
+        .success,
+    ).toBe(false));
 });

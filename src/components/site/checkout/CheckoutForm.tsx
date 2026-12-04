@@ -18,7 +18,7 @@ import { Field } from "./fields";
 type Props = {
   deliveryMethods: PublicDeliveryMethod[];
   paymentMethods: PublicPaymentMethod[];
-  lines: CartLine[];
+  lines: (CartLine & { unitPriceCents?: number })[];
   submit: (input: CheckoutInput) => Promise<CreateOrderResult>;
   onDone: (r: Extract<CreateOrderResult, { ok: true }>) => void | Promise<void>;
   onLinesChanged: (lines: LineProblem[]) => void;
@@ -30,7 +30,7 @@ const MESSAGES: Record<string, string> = {
   RATE_LIMITED:
     "Recibimos muchos pedidos desde tu conexión. Espera un momento y vuelve a intentarlo.",
   LINES_CHANGED:
-    "Algunos productos cambiaron (se agotaron o ya no están disponibles). Revisa tu carrito y vuelve a intentarlo.",
+    "Algunos productos o precios cambiaron mientras comprabas. Ya actualizamos el resumen: revísalo y vuelve a enviar tu pedido.",
   INVALID: "Revisa los datos marcados.",
   NETWORK: "No pudimos enviar tu pedido. Revisa tu conexión e intenta de nuevo.",
 };
@@ -82,6 +82,7 @@ export function CheckoutForm({
         ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v?.trim())),
         ...(note.trim() ? { note: note.trim() } : {}),
         ...(website ? { website } : {}),
+        ...(delivery ? { expectedShippingCents: delivery.costCents } : {}),
         lines,
       });
       if (r.ok) {

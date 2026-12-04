@@ -97,7 +97,7 @@ describe("CheckoutForm", () => {
     const problems = [{ productId: 3, size: "1-2A", reason: "sold_out" }];
     const { send, onLinesChanged } = setup({ ok: false, code: "LINES_CHANGED", lines: problems });
     send();
-    expect(await screen.findByText(/Algunos productos cambiaron/)).toBeInTheDocument();
+    expect(await screen.findByText(/Algunos productos o precios cambiaron/)).toBeInTheDocument();
     expect(onLinesChanged).toHaveBeenCalledWith(problems);
   });
 

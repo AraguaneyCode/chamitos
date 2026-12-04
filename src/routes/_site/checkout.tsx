@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 
 import { CheckoutForm } from "@/components/site/checkout/CheckoutForm";
@@ -23,6 +24,7 @@ function Checkout() {
   const { deliveryMethods, paymentMethods } = useSiteShell();
   const { cart, lines, validLines, subtotalCents, hasProblems, refetch } = useCartView();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   if (cart.lines.length === 0)
     return (
@@ -58,7 +60,10 @@ function Checkout() {
           paymentMethods={paymentMethods}
           lines={hasProblems ? [] : validLines}
           submit={(input) => submitOrder({ data: input })}
-          onLinesChanged={() => void refetch()}
+          onLinesChanged={() => {
+            void refetch();
+            void queryClient.invalidateQueries({ queryKey: shellQuery.queryKey });
+          }}
           onDone={async (r) => {
             try {
               sessionStorage.setItem(waSessionKey(r.token), r.whatsappUrl);

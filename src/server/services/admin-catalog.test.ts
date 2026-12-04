@@ -75,6 +75,25 @@ describe("saveProduct", () => {
   });
 });
 
+describe("shared images", () => {
+  it("does not report storage keys still used elsewhere (seed images are shared)", async () => {
+    const [p] = await db
+      .select()
+      .from(products)
+      .where(eq(products.slug, "enterizo-osito-invierno"));
+    const current = (await getAdminProduct(db, p!.id))!;
+    const r = await saveProduct(db, {
+      ...input,
+      id: p!.id,
+      name: current.name,
+      categoryId: current.categoryId,
+      ageGroupId: current.ageGroupId,
+      images: [{ url: "/files/products/2026/new.webp", key: "products/2026/new.webp", alt: "" }],
+    });
+    expect(r.removedKeys).toEqual([]); // seed/p3.jpg is still used by another product, an age tile and Instagram
+  });
+});
+
 describe("archive", () => {
   it("archived product hidden from public list but kept in orders", async () => {
     const n = await placeOrder(db);

@@ -182,6 +182,39 @@ describe("createOrder", () => {
     expect(await orderCount()).toBe(0);
   });
 
+  it("price changed since the customer saw it → LINES_CHANGED price_changed, nothing saved", async () => {
+    const { sweater } = await ids();
+    await db.update(products).set({ priceCents: 3900 }).where(eq(products.id, sweater.id));
+    const r = await createOrder(
+      db,
+      await input({
+        lines: [{ productId: sweater.id, size: "1-2A", qty: 2, unitPriceCents: 3600 }],
+      }),
+      "1.1.1.1",
+    );
+    expect(r).toEqual({
+      ok: false,
+      code: "LINES_CHANGED",
+      lines: [{ productId: sweater.id, size: "1-2A", reason: "price_changed" }],
+    });
+    expect(await orderCount()).toBe(0);
+  });
+
+  it("delivery cost changed since the customer saw it → LINES_CHANGED with shippingChanged", async () => {
+    const { pickup } = await ids();
+    await db
+      .update(deliveryMethods)
+      .set({ costCents: 200 })
+      .where(eq(deliveryMethods.id, pickup.id));
+    const r = await createOrder(db, await input({ expectedShippingCents: 0 }), "1.1.1.1");
+    expect(r).toEqual({ ok: false, code: "LINES_CHANGED", lines: [], shippingChanged: true });
+  });
+
+  it("failed attempts don't use up the order rate limit (shared carrier IPs)", async () => {
+    for (let i = 0; i < 12; i++) await createOrder(db, await input({ phone: "123" }), "7.7.7.7");
+    expect((await createOrder(db, await input(), "7.7.7.7")).ok).toBe(true);
+  });
+
   it("rate limit: 11th order in an hour from same IP → RATE_LIMITED", async () => {
     for (let i = 0; i < 10; i++)
       expect((await createOrder(db, await input(), "9.9.9.9")).ok).toBe(true);
