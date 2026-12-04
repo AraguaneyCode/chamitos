@@ -140,3 +140,11 @@ export type AdminProduct = {
   categoryName: string;
   soldOut: boolean;
 };
+
+export type LineProblem = { productId: number; size: string; reason: "gone" | "sold_out" };
+
+export type CreateOrderResult =
+  | { ok: true; number: number; token: string; whatsappUrl: string }
+  | { ok: false; code: "RATE_LIMITED" | "STORE_NOT_CONFIGURED" }
+  | { ok: false; code: "INVALID"; fields?: import("./checkout").CheckoutField[] }
+  | { ok: false; code: "LINES_CHANGED"; lines: LineProblem[] };

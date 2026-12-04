@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 
 import { checkoutSchema, requiredFieldsFor, type CheckoutField, type CheckoutInput } from "@/shared/checkout";
-import type { OrderSummaryPublic } from "@/shared/types";
+import type { CreateOrderResult, LineProblem, OrderSummaryPublic } from "@/shared/types";
 import { buildOrderMessage, waLink } from "@/shared/whatsapp";
 import type { Db } from "../db/client.server";
 import * as t from "../db/schema";
@@ -12,13 +12,7 @@ import { getSettingsRow } from "./settings.server";
 
 export const ORDER_RATE_LIMIT = { limit: 10, windowSec: 3600 };
 
-export type LineProblem = { productId: number; size: string; reason: "gone" | "sold_out" };
-
-export type CreateOrderResult =
-  | { ok: true; number: number; token: string; whatsappUrl: string }
-  | { ok: false; code: "RATE_LIMITED" | "STORE_NOT_CONFIGURED" }
-  | { ok: false; code: "INVALID"; fields?: CheckoutField[] }
-  | { ok: false; code: "LINES_CHANGED"; lines: LineProblem[] };
+export type { CreateOrderResult, LineProblem };
 
 const CHECKOUT_FIELDS: CheckoutField[] = ["state", "city", "address", "reference", "idNumber", "agencyOffice"];
 

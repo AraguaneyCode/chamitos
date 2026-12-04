@@ -40,3 +40,6 @@ export function pageMeta(title: string, description: string, type: "website" | "
     { name: "twitter:card", content: "summary_large_image" },
   ];
 }
+
+/** sessionStorage key holding the WhatsApp hand-off URL for an order (never sent to the server). */
+export const waSessionKey = (token: string) => `kidloo-wa-${token}`;
