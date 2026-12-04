@@ -13,6 +13,8 @@ import {
   varchar,
 } from "drizzle-orm/mysql-core";
 
+import { ORDER_STATUSES } from "../../shared/types";
+
 const timestamps = {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at")
@@ -24,7 +26,6 @@ const id = () => int("id", { unsigned: true }).autoincrement().primaryKey();
 const fk = (name: string) => int(name, { unsigned: true });
 const cents = (name: string) => int(name, { unsigned: true });
 
-export const ORDER_STATUSES = ["nuevo", "confirmado", "pagado", "enviado", "entregado", "cancelado"] as const;
 
 // ── Admin ────────────────────────────────────────────────────────────────
 export const adminUsers = mysqlTable("admin_users", {
