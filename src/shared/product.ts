@@ -57,3 +57,26 @@ export const reviewInputSchema = z.object({
   active: z.boolean(),
 });
 export type ReviewInput = z.input<typeof reviewInputSchema>;
+
+const url = z.union([z.literal(""), z.string().trim().max(500).regex(/^https?:\/\/\S+$/, "Debe empezar con https://")]);
+export const settingsInputSchema = z.object({
+  storeName: z.string().trim().min(1, "Escribe el nombre de la tienda").max(120),
+  logoUrl: z.string().max(500).nullable(),
+  whatsappNumber: z.union([z.literal(""), z.string().regex(/^58\d{10}$/, "Número venezolano con código de país, por ejemplo 584141234567")]),
+  contactPhone: z.string().trim().max(40),
+  contactEmail: z.union([z.literal(""), z.string().trim().email("Correo inválido").max(255)]),
+  address: z.string().trim().max(255),
+  instagramUrl: url,
+  instagramHandle: z.string().trim().max(80),
+  facebookUrl: url,
+  tiktokUrl: url,
+  orderMessageIntro: z.string().trim().max(500),
+});
+export type SettingsInput = z.input<typeof settingsInputSchema>;
+
+export const adminInputSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Correo inválido").max(255),
+  name: z.string().trim().min(1, "Escribe el nombre").max(120),
+  password: z.string().min(10, "Mínimo 10 caracteres").max(200),
+});
+export type AdminInput = z.input<typeof adminInputSchema>;
