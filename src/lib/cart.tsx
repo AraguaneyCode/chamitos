@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 export const CART_KEY = "kidloo-cart-v2";
 
@@ -44,7 +52,8 @@ function persist(lines: CartLine[]) {
   }
 }
 
-const same = (l: CartLine, productId: number, size: string) => l.productId === productId && l.size === size;
+const same = (l: CartLine, productId: number, size: string) =>
+  l.productId === productId && l.size === size;
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -65,7 +74,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add: (productId, size, qty = 1) =>
         update((prev) =>
           prev.some((l) => same(l, productId, size))
-            ? prev.map((l) => (same(l, productId, size) ? { ...l, qty: Math.min(20, l.qty + qty) } : l))
+            ? prev.map((l) =>
+                same(l, productId, size) ? { ...l, qty: Math.min(20, l.qty + qty) } : l,
+              )
             : [...prev, { productId, size, qty }],
         ),
       setQty: (productId, size, qty) =>

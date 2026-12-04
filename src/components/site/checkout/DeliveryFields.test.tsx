@@ -24,7 +24,14 @@ describe("DeliveryFields", () => {
     expect(labels()).toEqual([]);
   });
   it("local delivery shows state, city, address and optional reference", () => {
-    render(<DeliveryFields method={method({ asksLocation: true, asksAddress: true })} values={{}} errors={[]} onChange={() => {}} />);
+    render(
+      <DeliveryFields
+        method={method({ asksLocation: true, asksAddress: true })}
+        values={{}}
+        errors={[]}
+        onChange={() => {}}
+      />,
+    );
     expect(labels()).toEqual(["state", "city", "address", "reference"]);
     expect(screen.getByLabelText(/Punto de referencia/)).not.toBeRequired();
     expect(screen.getByLabelText(/Dirección/)).toBeRequired();

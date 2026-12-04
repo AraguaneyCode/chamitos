@@ -4,7 +4,14 @@ import { z } from "zod";
 
 import { getDb } from "../db/client.server";
 import { clientIp } from "../request.server";
-import { changePassword, getSessionUser, login, logout, SESSION_COOKIE, SESSION_DAYS } from "../services/auth.server";
+import {
+  changePassword,
+  getSessionUser,
+  login,
+  logout,
+  SESSION_COOKIE,
+  SESSION_DAYS,
+} from "../services/auth.server";
 import { adminMiddleware } from "./admin-middleware";
 
 const cookieOptions = () => ({
@@ -43,4 +50,6 @@ export const getAdminFn = createServerFn({ method: "GET" }).handler(async () => 
 export const changePasswordFn = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .inputValidator(z.object({ current: z.string().max(200), next: z.string().min(10).max(200) }))
-  .handler(async ({ data, context }) => ({ ok: await changePassword(getDb(), context.admin.id, data.current, data.next) }));
+  .handler(async ({ data, context }) => ({
+    ok: await changePassword(getDb(), context.admin.id, data.current, data.next),
+  }));

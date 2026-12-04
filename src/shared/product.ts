@@ -14,11 +14,22 @@ export const productInputSchema = z
     isActive: z.boolean(),
     isFeatured: z.boolean(),
     isNew: z.boolean(),
-    images: z.array(z.object({ url: z.string().min(1).max(500), key: z.string().max(300).nullable().optional(), alt: z.string().max(200) })).max(10),
+    images: z
+      .array(
+        z.object({
+          url: z.string().min(1).max(500),
+          key: z.string().max(300).nullable().optional(),
+          alt: z.string().max(200),
+        }),
+      )
+      .max(10),
     sizes: z
       .array(z.object({ label: z.string().trim().min(1).max(40), soldOut: z.boolean() }))
       .min(1, "Agrega al menos una talla")
-      .refine((s) => new Set(s.map((x) => x.label.toLowerCase())).size === s.length, "Las tallas no pueden repetirse"),
+      .refine(
+        (s) => new Set(s.map((x) => x.label.toLowerCase())).size === s.length,
+        "Las tallas no pueden repetirse",
+      ),
   })
   .refine((p) => p.compareAtCents === null || p.compareAtCents > p.priceCents, {
     path: ["compareAtCents"],
@@ -58,11 +69,23 @@ export const reviewInputSchema = z.object({
 });
 export type ReviewInput = z.input<typeof reviewInputSchema>;
 
-const url = z.union([z.literal(""), z.string().trim().max(500).regex(/^https?:\/\/\S+$/, "Debe empezar con https://")]);
+const url = z.union([
+  z.literal(""),
+  z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^https?:\/\/\S+$/, "Debe empezar con https://"),
+]);
 export const settingsInputSchema = z.object({
   storeName: z.string().trim().min(1, "Escribe el nombre de la tienda").max(120),
   logoUrl: z.string().max(500).nullable(),
-  whatsappNumber: z.union([z.literal(""), z.string().regex(/^58\d{10}$/, "Número venezolano con código de país, por ejemplo 584141234567")]),
+  whatsappNumber: z.union([
+    z.literal(""),
+    z
+      .string()
+      .regex(/^58\d{10}$/, "Número venezolano con código de país, por ejemplo 584141234567"),
+  ]),
   contactPhone: z.string().trim().max(40),
   contactEmail: z.union([z.literal(""), z.string().trim().email("Correo inválido").max(255)]),
   address: z.string().trim().max(255),

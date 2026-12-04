@@ -11,7 +11,8 @@ if (!values.email || !values.name) {
 }
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
-const password = process.env["OWNER_PASSWORD"] ?? (await rl.question("Password (min 10 characters): "));
+const password =
+  process.env["OWNER_PASSWORD"] ?? (await rl.question("Password (min 10 characters): "));
 rl.close();
 if (password.length < 10) {
   console.error("Password must have at least 10 characters.");

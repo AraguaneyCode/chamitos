@@ -9,7 +9,8 @@ export type DeliveryFlags = {
   asksAgencyOffice: boolean;
 };
 
-export type CheckoutField = "state" | "city" | "address" | "reference" | "idNumber" | "agencyOffice";
+export type CheckoutField =
+  "state" | "city" | "address" | "reference" | "idNumber" | "agencyOffice";
 
 /** Fields a delivery method requires. `reference` is always optional. */
 export function requiredFieldsFor(f: DeliveryFlags): CheckoutField[] {
@@ -28,7 +29,10 @@ export const checkoutSchema = z.object({
   phone: z
     .string()
     .trim()
-    .refine((v) => normalizeVePhone(v) !== null, "Escribe un teléfono válido, por ejemplo 0414-1234567"),
+    .refine(
+      (v) => normalizeVePhone(v) !== null,
+      "Escribe un teléfono válido, por ejemplo 0414-1234567",
+    ),
   deliveryMethodId: z.number().int().positive(),
   paymentMethodId: z.number().int().positive(),
   state: optionalText(80),

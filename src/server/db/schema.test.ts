@@ -15,7 +15,10 @@ beforeEach(() => reset());
 describe("schema", () => {
   it("first order gets number 1001", async () => {
     const [dm] = await db.insert(deliveryMethods).values({ name: "Retiro" }).$returningId();
-    const [pm] = await db.insert(paymentMethods).values({ name: "Zelle", instructions: "" }).$returningId();
+    const [pm] = await db
+      .insert(paymentMethods)
+      .values({ name: "Zelle", instructions: "" })
+      .$returningId();
     const [order] = await db
       .insert(orders)
       .values({

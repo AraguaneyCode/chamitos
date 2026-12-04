@@ -14,11 +14,18 @@ export const Route = createFileRoute("/admin/_authed/")({
   component: Resumen,
 });
 
-const monthName = new Intl.DateTimeFormat("es-VE", { month: "long", timeZone: "America/Caracas" }).format(new Date());
+const monthName = new Intl.DateTimeFormat("es-VE", {
+  month: "long",
+  timeZone: "America/Caracas",
+}).format(new Date());
 
 function Resumen() {
   const { admin } = Route.useRouteContext();
-  const { data: d } = useQuery({ queryKey: ["admin", "dashboard"], queryFn: () => getDashboardFn(), refetchInterval: 60_000 });
+  const { data: d } = useQuery({
+    queryKey: ["admin", "dashboard"],
+    queryFn: () => getDashboardFn(),
+    refetchInterval: 60_000,
+  });
 
   return (
     <>
@@ -32,13 +39,34 @@ function Resumen() {
       ) : (
         <>
           <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <KpiTile label="Pedidos nuevos" value={d.newOrders} detail="Por atender" to="/admin/pedidos?status=nuevo" />
-            <KpiTile label="Sin confirmar +24 h" value={d.toConfirm} detail={d.toConfirm ? "Escríbeles hoy" : "Todo al día"} to="/admin/pedidos?status=nuevo" />
-            <KpiTile label={`Ventas de ${monthName}`} value={formatMoney(d.monthSalesCents)} detail={`${d.monthOrders} ${d.monthOrders === 1 ? "pedido" : "pedidos"}`} />
-            <KpiTile label="Ticket promedio" value={formatMoney(d.avgTicketCents)} detail="Este mes" />
+            <KpiTile
+              label="Pedidos nuevos"
+              value={d.newOrders}
+              detail="Por atender"
+              to="/admin/pedidos?status=nuevo"
+            />
+            <KpiTile
+              label="Sin confirmar +24 h"
+              value={d.toConfirm}
+              detail={d.toConfirm ? "Escríbeles hoy" : "Todo al día"}
+              to="/admin/pedidos?status=nuevo"
+            />
+            <KpiTile
+              label={`Ventas de ${monthName}`}
+              value={formatMoney(d.monthSalesCents)}
+              detail={`${d.monthOrders} ${d.monthOrders === 1 ? "pedido" : "pedidos"}`}
+            />
+            <KpiTile
+              label="Ticket promedio"
+              value={formatMoney(d.avgTicketCents)}
+              detail="Este mes"
+            />
           </div>
 
-          <GroupedSection title="Ventas · últimos 30 días" footer="Cuentan los pedidos pagados, enviados y entregados, con envío incluido.">
+          <GroupedSection
+            title="Ventas · últimos 30 días"
+            footer="Cuentan los pedidos pagados, enviados y entregados, con envío incluido."
+          >
             <div className="p-4">
               <SalesChart data={d.daily} />
             </div>
@@ -55,14 +83,21 @@ function Resumen() {
                   </div>
                 ))
               ) : (
-                <p className="px-4 py-3 text-[15px] text-a-secondary">Aún no hay ventas en este período.</p>
+                <p className="px-4 py-3 text-[15px] text-a-secondary">
+                  Aún no hay ventas en este período.
+                </p>
               )}
             </GroupedSection>
 
             <GroupedSection title="Últimos pedidos">
               {d.latest.length ? (
                 d.latest.map((o) => (
-                  <Link key={o.number} to="/admin/pedidos/$number" params={{ number: String(o.number) }} className="flex items-center gap-3 px-4 py-2.5 active:bg-a-fill">
+                  <Link
+                    key={o.number}
+                    to="/admin/pedidos/$number"
+                    params={{ number: String(o.number) }}
+                    className="flex items-center gap-3 px-4 py-2.5 active:bg-a-fill"
+                  >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[15px]">{o.customerName}</p>
                       <p className="text-[13px] text-a-secondary">
@@ -70,13 +105,18 @@ function Resumen() {
                       </p>
                     </div>
                     <StatusPill status={o.status} />
-                    <span className="w-20 text-right text-[15px] tabular-nums">{formatMoney(o.totalCents)}</span>
+                    <span className="w-20 text-right text-[15px] tabular-nums">
+                      {formatMoney(o.totalCents)}
+                    </span>
                     <ChevronRight className="h-4 w-4 text-a-secondary" />
                   </Link>
                 ))
               ) : (
                 <div className="p-2">
-                  <EmptyState title="Sin pedidos todavía" text="Comparte tu tienda en Instagram para recibir el primero." />
+                  <EmptyState
+                    title="Sin pedidos todavía"
+                    text="Comparte tu tienda en Instagram para recibir el primero."
+                  />
                 </div>
               )}
             </GroupedSection>

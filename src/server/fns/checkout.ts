@@ -10,7 +10,9 @@ import { subscribeEmail } from "../services/subscribers.server";
 // createOrder validates with checkoutSchema itself so the client gets its error codes
 // (INVALID with the missing fields) instead of a generic validation exception.
 export const submitOrder = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => (typeof data === "object" && data !== null ? data : {}) as CheckoutInput)
+  .inputValidator(
+    (data: unknown) => (typeof data === "object" && data !== null ? data : {}) as CheckoutInput,
+  )
   .handler(({ data }) => createOrder(getDb(), data, clientIp()));
 
 export const subscribe = createServerFn({ method: "POST" })

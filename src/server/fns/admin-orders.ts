@@ -3,7 +3,13 @@ import { z } from "zod";
 
 import { ORDER_STATUSES } from "@/shared/types";
 import { getDb } from "../db/client.server";
-import { countNewOrders, getOrder, listOrders, setStatus, updateOrder } from "../services/admin-orders.server";
+import {
+  countNewOrders,
+  getOrder,
+  listOrders,
+  setStatus,
+  updateOrder,
+} from "../services/admin-orders.server";
 import { adminMiddleware } from "./admin-middleware";
 
 export const countNewOrdersFn = createServerFn({ method: "GET" })
@@ -40,7 +46,9 @@ export const updateOrderFn = createServerFn({ method: "POST" })
     z.object({
       number: z.number().int().positive(),
       shippingCents: z.number().int().min(0).nullable().optional(),
-      items: z.array(z.object({ id: z.number().int(), qty: z.number().int().min(1).max(99) })).optional(),
+      items: z
+        .array(z.object({ id: z.number().int(), qty: z.number().int().min(1).max(99) }))
+        .optional(),
       removeItemIds: z.array(z.number().int()).optional(),
       internalNote: z.string().max(2000).optional(),
     }),

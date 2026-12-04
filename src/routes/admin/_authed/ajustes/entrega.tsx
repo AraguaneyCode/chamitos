@@ -5,10 +5,29 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { SwitchField, TextAreaField, TextField } from "@/components/admin/fields";
-import { buttonDestructive, buttonPlain, buttonPrimary, FormRow, GroupedSection, inputClass, PageHeader } from "@/components/admin/Grouped";
+import {
+  buttonDestructive,
+  buttonPlain,
+  buttonPrimary,
+  FormRow,
+  GroupedSection,
+  inputClass,
+  PageHeader,
+} from "@/components/admin/Grouped";
 import { SortableList } from "@/components/admin/SortableList";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { deleteDeliveryFn, listDeliveryFn, reorderDeliveryFn, saveDeliveryFn } from "@/server/fns/admin-methods";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  deleteDeliveryFn,
+  listDeliveryFn,
+  reorderDeliveryFn,
+  saveDeliveryFn,
+} from "@/server/fns/admin-methods";
 import { centsToInput, formatMoney, parseMoneyInput } from "@/shared/money";
 import type { DeliveryMethodInput } from "@/shared/product";
 
@@ -20,13 +39,23 @@ type Method = Awaited<ReturnType<typeof listDeliveryFn>>[number];
 const KEY = ["admin", "delivery"] as const;
 
 const asks = (m: Method) =>
-  [m.asksLocation && "estado y ciudad", m.asksAddress && "dirección", m.asksIdNumber && "cédula", m.asksAgencyOffice && "oficina"].filter(Boolean).join(", ");
+  [
+    m.asksLocation && "estado y ciudad",
+    m.asksAddress && "dirección",
+    m.asksIdNumber && "cédula",
+    m.asksAgencyOffice && "oficina",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 function Delivery() {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: KEY, queryFn: () => listDeliveryFn() });
   const [editing, setEditing] = useState<Method | "new" | null>(null);
-  const reorder = useMutation({ mutationFn: (ids: number[]) => reorderDeliveryFn({ data: { ids } }), onSettled: () => void qc.invalidateQueries({ queryKey: ["shell"] }) });
+  const reorder = useMutation({
+    mutationFn: (ids: number[]) => reorderDeliveryFn({ data: { ids } }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["shell"] }),
+  });
   return (
     <>
       <PageHeader
@@ -48,11 +77,18 @@ function Delivery() {
               reorder.mutate(next.map((m) => m.id));
             }}
             renderItem={(m) => (
-              <button onClick={() => setEditing(m)} className="flex w-full items-center gap-3 py-2.5 pr-3 text-left active:bg-a-fill">
+              <button
+                onClick={() => setEditing(m)}
+                className="flex w-full items-center gap-3 py-2.5 pr-3 text-left active:bg-a-fill"
+              >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px]">{m.name}</span>
                   <span className="text-[13px] text-a-secondary">
-                    {m.costCents === null ? "a convenir" : m.costCents === 0 ? "gratis" : formatMoney(m.costCents)}
+                    {m.costCents === null
+                      ? "a convenir"
+                      : m.costCents === 0
+                        ? "gratis"
+                        : formatMoney(m.costCents)}
                     {asks(m) && ` · pide ${asks(m)}`}
                     {!m.active && " · desactivada"}
                   </span>
@@ -63,8 +99,15 @@ function Delivery() {
           />
         </div>
       )}
-      <p className="mt-1.5 px-4 text-[13px] text-a-secondary">Arrastra para cambiar el orden en el checkout.</p>
-      {editing && <MethodDialog method={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      <p className="mt-1.5 px-4 text-[13px] text-a-secondary">
+        Arrastra para cambiar el orden en el checkout.
+      </p>
+      {editing && (
+        <MethodDialog
+          method={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 }
@@ -90,32 +133,85 @@ function MethodDialog({ method, onClose }: { method: Method | null; onClose: () 
     toast.success(msg);
     onClose();
   };
-  const save = useMutation({ mutationFn: () => saveDeliveryFn({ data: { ...form, costCents: costCents ?? null } }), onSuccess: () => done("Guardado"), onError: () => toast.error("No se pudo guardar") });
+  const save = useMutation({
+    mutationFn: () => saveDeliveryFn({ data: { ...form, costCents: costCents ?? null } }),
+    onSuccess: () => done("Guardado"),
+    onError: () => toast.error("No se pudo guardar"),
+  });
   const del = useMutation({
     mutationFn: () => deleteDeliveryFn({ data: { id: method!.id } }),
-    onSuccess: (r) => (r.ok ? done("Eliminada") : toast.error("Esta opción ya se usó en pedidos. Desactívala para ocultarla del checkout.")),
+    onSuccess: (r) =>
+      r.ok
+        ? done("Eliminada")
+        : toast.error("Esta opción ya se usó en pedidos. Desactívala para ocultarla del checkout."),
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="admin max-h-[90dvh] max-w-lg overflow-y-auto rounded-2xl border-0 bg-a-bg text-a-label">
         <DialogHeader>
-          <DialogTitle className="text-[17px]">{method ? "Editar opción de entrega" : "Nueva opción de entrega"}</DialogTitle>
+          <DialogTitle className="text-[17px]">
+            {method ? "Editar opción de entrega" : "Nueva opción de entrega"}
+          </DialogTitle>
         </DialogHeader>
         <GroupedSection className="mb-2">
-          <TextField label="Nombre" value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="Delivery en Valencia" />
-          <TextAreaField label="Descripción" rows={2} value={form.description} onChange={(v) => setForm({ ...form, description: v })} />
-          <FormRow label="Costo (USD)" htmlFor="cost" hint="Vacío = a convenir por WhatsApp. 0 = gratis." error={costCents === undefined ? "Monto inválido" : undefined}>
-            <input id="cost" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} placeholder="a convenir" className={`${inputClass} tabular-nums`} />
+          <TextField
+            label="Nombre"
+            value={form.name}
+            onChange={(v) => setForm({ ...form, name: v })}
+            placeholder="Delivery en Valencia"
+          />
+          <TextAreaField
+            label="Descripción"
+            rows={2}
+            value={form.description}
+            onChange={(v) => setForm({ ...form, description: v })}
+          />
+          <FormRow
+            label="Costo (USD)"
+            htmlFor="cost"
+            hint="Vacío = a convenir por WhatsApp. 0 = gratis."
+            error={costCents === undefined ? "Monto inválido" : undefined}
+          >
+            <input
+              id="cost"
+              inputMode="decimal"
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+              placeholder="a convenir"
+              className={`${inputClass} tabular-nums`}
+            />
           </FormRow>
         </GroupedSection>
         <GroupedSection title="Datos que se piden al cliente" className="mb-2">
-          <SwitchField label="Estado y ciudad" checked={form.asksLocation} onChange={(v) => setForm({ ...form, asksLocation: v })} />
-          <SwitchField label="Dirección" checked={form.asksAddress} onChange={(v) => setForm({ ...form, asksAddress: v })} hint="Incluye un punto de referencia opcional." />
-          <SwitchField label="Cédula" checked={form.asksIdNumber} onChange={(v) => setForm({ ...form, asksIdNumber: v })} />
-          <SwitchField label="Oficina de la agencia" checked={form.asksAgencyOffice} onChange={(v) => setForm({ ...form, asksAgencyOffice: v })} hint="Para envíos por MRW, Zoom o Tealca." />
+          <SwitchField
+            label="Estado y ciudad"
+            checked={form.asksLocation}
+            onChange={(v) => setForm({ ...form, asksLocation: v })}
+          />
+          <SwitchField
+            label="Dirección"
+            checked={form.asksAddress}
+            onChange={(v) => setForm({ ...form, asksAddress: v })}
+            hint="Incluye un punto de referencia opcional."
+          />
+          <SwitchField
+            label="Cédula"
+            checked={form.asksIdNumber}
+            onChange={(v) => setForm({ ...form, asksIdNumber: v })}
+          />
+          <SwitchField
+            label="Oficina de la agencia"
+            checked={form.asksAgencyOffice}
+            onChange={(v) => setForm({ ...form, asksAgencyOffice: v })}
+            hint="Para envíos por MRW, Zoom o Tealca."
+          />
         </GroupedSection>
         <GroupedSection className="mb-0">
-          <SwitchField label="Activa" checked={form.active} onChange={(v) => setForm({ ...form, active: v })} />
+          <SwitchField
+            label="Activa"
+            checked={form.active}
+            onChange={(v) => setForm({ ...form, active: v })}
+          />
         </GroupedSection>
         <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
           {method ? (
@@ -129,7 +225,11 @@ function MethodDialog({ method, onClose }: { method: Method | null; onClose: () 
             <button onClick={onClose} className={buttonPlain}>
               Cancelar
             </button>
-            <button onClick={() => save.mutate()} disabled={!form.name.trim() || costCents === undefined || save.isPending} className={buttonPrimary}>
+            <button
+              onClick={() => save.mutate()}
+              disabled={!form.name.trim() || costCents === undefined || save.isPending}
+              className={buttonPrimary}
+            >
               Guardar
             </button>
           </div>

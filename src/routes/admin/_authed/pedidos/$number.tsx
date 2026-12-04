@@ -7,14 +7,26 @@ import { toast } from "sonner";
 import { newOrdersQuery } from "@/components/admin/AdminShell";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { formatDateTime } from "@/components/admin/format";
-import { buttonPlain, EmptyState, FormRow, GroupedSection, inputClass, textareaClass } from "@/components/admin/Grouped";
+import {
+  buttonPlain,
+  EmptyState,
+  FormRow,
+  GroupedSection,
+  inputClass,
+  textareaClass,
+} from "@/components/admin/Grouped";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { STATUS_LABEL } from "@/components/admin/status";
 import { StatusPill } from "@/components/admin/StatusPill";
 import { getOrderFn, setStatusFn, updateOrderFn } from "@/server/fns/admin-orders";
 import { centsToInput, formatMoney, parseMoneyInput } from "@/shared/money";
 import { normalizeVePhone } from "@/shared/phone";
-import { ORDER_STATUSES, type AdminOrderDetail, type OrderEventView, type OrderStatus } from "@/shared/types";
+import {
+  ORDER_STATUSES,
+  type AdminOrderDetail,
+  type OrderEventView,
+  type OrderStatus,
+} from "@/shared/types";
 import { waLink } from "@/shared/whatsapp";
 
 export const Route = createFileRoute("/admin/_authed/pedidos/$number")({
@@ -25,7 +37,10 @@ const orderKey = (n: number) => ["admin", "order", n] as const;
 
 function OrderDetail() {
   const number = Number(Route.useParams().number);
-  const { data: order, isPending } = useQuery({ queryKey: orderKey(number), queryFn: () => getOrderFn({ data: { number } }) });
+  const { data: order, isPending } = useQuery({
+    queryKey: orderKey(number),
+    queryFn: () => getOrderFn({ data: { number } }),
+  });
   if (isPending) return <div className="h-96 animate-pulse rounded-xl bg-a-grouped" />;
   if (!order) return <EmptyState title="Pedido no encontrado" />;
   return <OrderView key={order.number + order.events.length} order={order} />;
@@ -60,7 +75,9 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
   });
 
   const shippingCents = parseMoneyInput(draft.shipping);
-  const liveItems = order.items.filter((i) => !draft.removed.includes(i.id)).map((i) => ({ ...i, qty: draft.qty[i.id] ?? i.qty }));
+  const liveItems = order.items
+    .filter((i) => !draft.removed.includes(i.id))
+    .map((i) => ({ ...i, qty: draft.qty[i.id] ?? i.qty }));
   const subtotal = liveItems.reduce((a, i) => a + i.unitPriceCents * i.qty, 0);
   const dirty =
     draft.removed.length > 0 ||
@@ -73,8 +90,12 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
       updateOrderFn({
         data: {
           number: order.number,
-          ...(shippingCents !== undefined && shippingCents !== order.shippingCents ? { shippingCents } : {}),
-          items: liveItems.filter((i) => i.qty !== order.items.find((o) => o.id === i.id)?.qty).map((i) => ({ id: i.id, qty: i.qty })),
+          ...(shippingCents !== undefined && shippingCents !== order.shippingCents
+            ? { shippingCents }
+            : {}),
+          items: liveItems
+            .filter((i) => i.qty !== order.items.find((o) => o.id === i.id)?.qty)
+            .map((i) => ({ id: i.id, qty: i.qty })),
           removeItemIds: draft.removed,
           internalNote: draft.note,
         },
@@ -83,7 +104,12 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
       onSaved(o);
       toast.success("Pedido actualizado");
     },
-    onError: (e) => toast.error(e instanceof Error && e.message === "LAST_ITEM" ? "El pedido debe tener al menos un producto" : "No se pudo guardar"),
+    onError: (e) =>
+      toast.error(
+        e instanceof Error && e.message === "LAST_ITEM"
+          ? "El pedido debe tener al menos un producto"
+          : "No se pudo guardar",
+      ),
   });
 
   const customerWa = normalizeVePhone(order.customerPhone);
@@ -99,7 +125,11 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
 
   return (
     <div>
-      <Link to="/admin/pedidos" search={(p: object) => p} className={`${buttonPlain} -ml-3 mb-2 lg:hidden`}>
+      <Link
+        to="/admin/pedidos"
+        search={(p: object) => p}
+        className={`${buttonPlain} -ml-3 mb-2 lg:hidden`}
+      >
         <ChevronLeft className="h-5 w-5" /> Pedidos
       </Link>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
@@ -111,7 +141,15 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
         </div>
         <div className="flex gap-1">
           {customerWa && (
-            <a href={waLink(customerWa, `Hola ${order.customerName.split(" ")[0]}, te escribimos por tu pedido #${order.number}.`)} target="_blank" rel="noreferrer" className={buttonPlain}>
+            <a
+              href={waLink(
+                customerWa,
+                `Hola ${order.customerName.split(" ")[0]}, te escribimos por tu pedido #${order.number}.`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonPlain}
+            >
               <MessageCircle className="h-4 w-4" /> Abrir chat
             </a>
           )}
@@ -152,33 +190,59 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
         onConfirm={() => status.mutate("cancelado")}
       />
 
-      <GroupedSection title="Productos" footer="Ajusta cantidades o quita productos según lo acordado con el cliente.">
+      <GroupedSection
+        title="Productos"
+        footer="Ajusta cantidades o quita productos según lo acordado con el cliente."
+      >
         {order.items.map((i) => {
           const removed = draft.removed.includes(i.id);
           const qty = draft.qty[i.id] ?? i.qty;
           return (
-            <div key={i.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 ${removed ? "opacity-40" : ""}`}>
+            <div
+              key={i.id}
+              className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 ${removed ? "opacity-40" : ""}`}
+            >
               <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
-                <p className={`text-[15px] sm:truncate ${removed ? "line-through" : ""}`}>{i.name}</p>
+                <p className={`text-[15px] sm:truncate ${removed ? "line-through" : ""}`}>
+                  {i.name}
+                </p>
                 <p className="text-[13px] text-a-secondary">
                   Talla {i.size} · {formatMoney(i.unitPriceCents)}
                 </p>
               </div>
               {!removed && (
                 <div className="flex items-center rounded-lg bg-a-fill">
-                  <button aria-label="Menos" disabled={qty <= 1} onClick={() => setDraft((d) => ({ ...d, qty: { ...d.qty, [i.id]: qty - 1 } }))} className="grid h-9 w-9 place-items-center disabled:opacity-30">
+                  <button
+                    aria-label="Menos"
+                    disabled={qty <= 1}
+                    onClick={() => setDraft((d) => ({ ...d, qty: { ...d.qty, [i.id]: qty - 1 } }))}
+                    className="grid h-9 w-9 place-items-center disabled:opacity-30"
+                  >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <span className="w-7 text-center text-[15px] tabular-nums">{qty}</span>
-                  <button aria-label="Más" onClick={() => setDraft((d) => ({ ...d, qty: { ...d.qty, [i.id]: Math.min(99, qty + 1) } }))} className="grid h-9 w-9 place-items-center">
+                  <button
+                    aria-label="Más"
+                    onClick={() =>
+                      setDraft((d) => ({ ...d, qty: { ...d.qty, [i.id]: Math.min(99, qty + 1) } }))
+                    }
+                    className="grid h-9 w-9 place-items-center"
+                  >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}
-              <span className="ml-auto w-20 text-right text-[15px] tabular-nums">{removed ? "—" : formatMoney(i.unitPriceCents * qty)}</span>
+              <span className="ml-auto w-20 text-right text-[15px] tabular-nums">
+                {removed ? "—" : formatMoney(i.unitPriceCents * qty)}
+              </span>
               <button
                 aria-label={removed ? "Restaurar producto" : "Quitar producto"}
-                onClick={() => setDraft((d) => ({ ...d, removed: removed ? d.removed.filter((x) => x !== i.id) : [...d.removed, i.id] }))}
+                onClick={() =>
+                  setDraft((d) => ({
+                    ...d,
+                    removed: removed ? d.removed.filter((x) => x !== i.id) : [...d.removed, i.id],
+                  }))
+                }
                 className="grid h-11 w-11 place-items-center rounded-full text-a-secondary hover:bg-a-fill"
               >
                 {removed ? <Plus className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />}
@@ -192,7 +256,13 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
         <FormRow label="Subtotal">
           <p className="text-right text-[15px] tabular-nums">{formatMoney(subtotal)}</p>
         </FormRow>
-        <FormRow label="Envío" htmlFor="shipping" error={shippingCents === undefined ? "Escribe un monto válido, por ejemplo 3,50" : undefined}>
+        <FormRow
+          label="Envío"
+          htmlFor="shipping"
+          error={
+            shippingCents === undefined ? "Escribe un monto válido, por ejemplo 3,50" : undefined
+          }
+        >
           <input
             id="shipping"
             inputMode="decimal"
@@ -204,7 +274,9 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
           />
         </FormRow>
         <FormRow label={<span className="font-semibold">Total</span>}>
-          <p className="text-right text-[17px] font-semibold tabular-nums">{formatMoney(subtotal + (shippingCents ?? 0))}</p>
+          <p className="text-right text-[17px] font-semibold tabular-nums">
+            {formatMoney(subtotal + (shippingCents ?? 0))}
+          </p>
         </FormRow>
       </GroupedSection>
 
@@ -218,7 +290,14 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
       <GroupedSection title="Entrega y pago">
         <Info label="Entrega" value={order.deliveryMethodName} />
         <Info label="Estado y ciudad" value={place || null} />
-        <Info label="Dirección" value={order.address ? `${order.address}${order.reference ? ` (${order.reference})` : ""}` : null} />
+        <Info
+          label="Dirección"
+          value={
+            order.address
+              ? `${order.address}${order.reference ? ` (${order.reference})` : ""}`
+              : null
+          }
+        />
         <Info label="Oficina" value={order.agencyOffice} />
         <Info label="Pago" value={order.paymentMethodName} />
       </GroupedSection>
@@ -253,7 +332,12 @@ function OrderView({ order }: { order: AdminOrderDetail }) {
         </GroupedSection>
       )}
 
-      <SaveBar dirty={dirty} saving={save.isPending} onSave={() => shippingCents !== undefined && save.mutate()} onDiscard={() => setDraft(initialDraft(order))} />
+      <SaveBar
+        dirty={dirty}
+        saving={save.isPending}
+        onSave={() => shippingCents !== undefined && save.mutate()}
+        onDiscard={() => setDraft(initialDraft(order))}
+      />
     </div>
   );
 }
@@ -270,7 +354,8 @@ function Info({ label, value }: { label: string; value: string | null }) {
 
 function describeEvent(e: OrderEventView): string {
   const d = e.data;
-  if (e.type === "status") return `Estado: ${STATUS_LABEL[d["from"] as OrderStatus]} → ${STATUS_LABEL[d["to"] as OrderStatus]}`;
+  if (e.type === "status")
+    return `Estado: ${STATUS_LABEL[d["from"] as OrderStatus]} → ${STATUS_LABEL[d["to"] as OrderStatus]}`;
   if (e.type === "shipping") {
     const fmt = (v: unknown) => (typeof v === "number" ? formatMoney(v) : "a convenir");
     return `Envío: ${fmt(d["before"])} → ${fmt(d["after"])}`;

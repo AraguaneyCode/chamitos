@@ -33,8 +33,13 @@ export function DeliveryFields({
   onChange: (field: CheckoutField, value: string) => void;
 }) {
   const fields: { name: CheckoutField; required: boolean; wide?: boolean }[] = [];
-  if (method.asksLocation) fields.push({ name: "state", required: true }, { name: "city", required: true });
-  if (method.asksAddress) fields.push({ name: "address", required: true, wide: true }, { name: "reference", required: false, wide: true });
+  if (method.asksLocation)
+    fields.push({ name: "state", required: true }, { name: "city", required: true });
+  if (method.asksAddress)
+    fields.push(
+      { name: "address", required: true, wide: true },
+      { name: "reference", required: false, wide: true },
+    );
   if (method.asksIdNumber) fields.push({ name: "idNumber", required: true });
   if (method.asksAgencyOffice) fields.push({ name: "agencyOffice", required: true, wide: true });
   if (!fields.length) return null;

@@ -22,7 +22,10 @@ function devUploads(): Plugin {
         if (key.includes("..")) return next();
         try {
           const body = await readFile(path.join(root, key));
-          res.setHeader("content-type", TYPES[key.split(".").pop() ?? ""] ?? "application/octet-stream");
+          res.setHeader(
+            "content-type",
+            TYPES[key.split(".").pop() ?? ""] ?? "application/octet-stream",
+          );
           res.end(body);
         } catch {
           next();

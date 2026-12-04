@@ -48,7 +48,14 @@ describe("buildOrderMessage", () => {
       intro: "¡Hola! Quiero hacer este pedido:",
       shippingCents: 300,
       totalCents: 9300,
-      customer: { name: "Ana", phone: "04121234567", state: "Lara", city: "Barquisimeto", address: "Calle 5", reference: "frente a la panadería" },
+      customer: {
+        name: "Ana",
+        phone: "04121234567",
+        state: "Lara",
+        city: "Barquisimeto",
+        address: "Calle 5",
+        reference: "frente a la panadería",
+      },
       deliveryName: "Delivery local",
       paymentInstructions: "Banco X · 0414-0000000 · V-1",
       note: "Envolver para regalo",
@@ -69,7 +76,12 @@ describe("buildOrderMessage", () => {
   });
 
   it("pickup has no location suffix", () => {
-    const msg = buildOrderMessage({ ...order, shippingCents: 0, customer: { name: "Ana", phone: "1" }, deliveryName: "Retiro en tienda" });
+    const msg = buildOrderMessage({
+      ...order,
+      shippingCents: 0,
+      customer: { name: "Ana", phone: "1" },
+      deliveryName: "Retiro en tienda",
+    });
     expect(msg).toContain("Entrega: Retiro en tienda\n");
     expect(msg).toContain("Envío: $0,00");
   });

@@ -28,11 +28,17 @@ export async function saveSettings(db: Db, raw: SettingsInput): Promise<Settings
   return getSettings(db);
 }
 
-export const listSubscribers = (db: Db) => db.select().from(subscribers).orderBy(desc(subscribers.createdAt), desc(subscribers.id));
+export const listSubscribers = (db: Db) =>
+  db.select().from(subscribers).orderBy(desc(subscribers.createdAt), desc(subscribers.id));
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
 
 export async function subscribersCsv(db: Db): Promise<string> {
   const rows = await listSubscribers(db);
-  return ["email,fecha", ...rows.map((r) => `${csvCell(r.email)},${r.createdAt.toISOString().slice(0, 10)}`)].join("\n") + "\n";
+  return (
+    [
+      "email,fecha",
+      ...rows.map((r) => `${csvCell(r.email)},${r.createdAt.toISOString().slice(0, 10)}`),
+    ].join("\n") + "\n"
+  );
 }

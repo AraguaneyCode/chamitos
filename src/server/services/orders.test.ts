@@ -16,7 +16,10 @@ beforeEach(async () => {
 async function ids() {
   const dms = await db.select().from(deliveryMethods).orderBy(deliveryMethods.sortOrder);
   const pms = await db.select().from(paymentMethods).orderBy(paymentMethods.sortOrder);
-  const sweater = (await db.query.products.findFirst({ where: eq(products.slug, "sueter-punto-menta"), with: { sizes: true } }))!;
+  const sweater = (await db.query.products.findFirst({
+    where: eq(products.slug, "sueter-punto-menta"),
+    with: { sizes: true },
+  }))!;
   return { pickup: dms[0]!, local: dms[1]!, agency: dms[2]!, pagoMovil: pms[0]!, sweater };
 }
 
@@ -32,7 +35,8 @@ async function input(over: Partial<CheckoutInput> = {}): Promise<CheckoutInput> 
   };
 }
 
-const orderCount = async () => ((await db.select({ n: count() }).from(orders)) as [{ n: number }])[0].n;
+const orderCount = async () =>
+  ((await db.select({ n: count() }).from(orders)) as [{ n: number }])[0].n;
 
 describe("catalog", () => {
   it("site shell has content, taxons with counts, and active methods", async () => {
@@ -45,16 +49,23 @@ describe("catalog", () => {
   });
 
   it("filters, sorts and tabs products", async () => {
-    expect((await listPublicProducts(db, { category: "tejidos" })).map((p) => p.slug).sort()).toEqual(["cardigan-tejido", "sueter-punto-menta"]);
+    expect(
+      (await listPublicProducts(db, { category: "tejidos" })).map((p) => p.slug).sort(),
+    ).toEqual(["cardigan-tejido", "sueter-punto-menta"]);
     const low = await listPublicProducts(db, { sort: "low" });
     expect(low[0]!.priceCents).toBe(1800);
-    expect((await listPublicProducts(db, { tab: "sale" })).every((p) => p.compareAtCents !== null)).toBe(true);
+    expect(
+      (await listPublicProducts(db, { tab: "sale" })).every((p) => p.compareAtCents !== null),
+    ).toBe(true);
     expect((await listPublicProducts(db, { tab: "new" })).every((p) => p.isNew)).toBe(true);
   });
 
   it("hides inactive products and marks all-sold-out ones", async () => {
     const { sweater } = await ids();
-    await db.update(productSizes).set({ soldOut: true }).where(eq(productSizes.productId, sweater.id));
+    await db
+      .update(productSizes)
+      .set({ soldOut: true })
+      .where(eq(productSizes.productId, sweater.id));
     expect((await getPublicProduct(db, "sueter-punto-menta"))?.soldOut).toBe(true);
     await db.update(products).set({ isActive: false }).where(eq(products.id, sweater.id));
     expect(await getPublicProduct(db, "sueter-punto-menta")).toBeNull();
@@ -78,9 +89,16 @@ describe("createOrder", () => {
 
   it("rejects sold-out size and reports line", async () => {
     const { sweater } = await ids();
-    await db.update(productSizes).set({ soldOut: true }).where(eq(productSizes.id, sweater.sizes.find((s) => s.label === "1-2A")!.id));
+    await db
+      .update(productSizes)
+      .set({ soldOut: true })
+      .where(eq(productSizes.id, sweater.sizes.find((s) => s.label === "1-2A")!.id));
     const r = await createOrder(db, await input(), "1.1.1.1");
-    expect(r).toEqual({ ok: false, code: "LINES_CHANGED", lines: [{ productId: sweater.id, size: "1-2A", reason: "sold_out" }] });
+    expect(r).toEqual({
+      ok: false,
+      code: "LINES_CHANGED",
+      lines: [{ productId: sweater.id, size: "1-2A", reason: "sold_out" }],
+    });
     expect(await orderCount()).toBe(0);
   });
 
@@ -88,12 +106,20 @@ describe("createOrder", () => {
     const { sweater } = await ids();
     await db.update(products).set({ archivedAt: new Date() }).where(eq(products.id, sweater.id));
     const r = await createOrder(db, await input(), "1.1.1.1");
-    expect(r).toMatchObject({ ok: false, code: "LINES_CHANGED", lines: [{ productId: sweater.id, reason: "gone" }] });
+    expect(r).toMatchObject({
+      ok: false,
+      code: "LINES_CHANGED",
+      lines: [{ productId: sweater.id, reason: "gone" }],
+    });
   });
 
   it("requires fields for the delivery method", async () => {
     const { agency } = await ids();
-    const r = await createOrder(db, await input({ deliveryMethodId: agency.id, state: "Carabobo" }), "1.1.1.1");
+    const r = await createOrder(
+      db,
+      await input({ deliveryMethodId: agency.id, state: "Carabobo" }),
+      "1.1.1.1",
+    );
     expect(r).toEqual({ ok: false, code: "INVALID", fields: ["city", "idNumber", "agencyOffice"] });
   });
 
@@ -106,7 +132,16 @@ describe("createOrder", () => {
 
   it("null delivery cost gives shippingCents null and total = subtotal", async () => {
     const { local } = await ids();
-    const r = await createOrder(db, await input({ deliveryMethodId: local.id, state: "Lara", city: "Barquisimeto", address: "Calle 5" }), "1.1.1.1");
+    const r = await createOrder(
+      db,
+      await input({
+        deliveryMethodId: local.id,
+        state: "Lara",
+        city: "Barquisimeto",
+        address: "Calle 5",
+      }),
+      "1.1.1.1",
+    );
     if (!r.ok) throw new Error(r.code);
     const [o] = await db.select().from(orders).where(eq(orders.id, r.number));
     expect(o!.shippingCents).toBeNull();
@@ -118,9 +153,17 @@ describe("createOrder", () => {
     const r = await createOrder(db, await input(), "1.1.1.1");
     if (!r.ok) throw new Error(r.code);
     const { sweater } = await ids();
-    await db.update(products).set({ name: "Otro nombre", priceCents: 9999 }).where(eq(products.id, sweater.id));
+    await db
+      .update(products)
+      .set({ name: "Otro nombre", priceCents: 9999 })
+      .where(eq(products.id, sweater.id));
     const summary = await getOrderByToken(db, r.token);
-    expect(summary!.items[0]).toEqual({ name: "Suéter de punto menta", size: "1-2A", qty: 2, lineTotalCents: 7200 });
+    expect(summary!.items[0]).toEqual({
+      name: "Suéter de punto menta",
+      size: "1-2A",
+      qty: 2,
+      lineTotalCents: 7200,
+    });
   });
 
   it("getOrderByToken has no customer PII", async () => {
@@ -140,8 +183,12 @@ describe("createOrder", () => {
   });
 
   it("rate limit: 11th order in an hour from same IP → RATE_LIMITED", async () => {
-    for (let i = 0; i < 10; i++) expect((await createOrder(db, await input(), "9.9.9.9")).ok).toBe(true);
-    expect(await createOrder(db, await input(), "9.9.9.9")).toEqual({ ok: false, code: "RATE_LIMITED" });
+    for (let i = 0; i < 10; i++)
+      expect((await createOrder(db, await input(), "9.9.9.9")).ok).toBe(true);
+    expect(await createOrder(db, await input(), "9.9.9.9")).toEqual({
+      ok: false,
+      code: "RATE_LIMITED",
+    });
     expect((await createOrder(db, await input(), "8.8.8.8")).ok).toBe(true);
   });
 });

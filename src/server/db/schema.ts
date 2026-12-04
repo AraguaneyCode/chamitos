@@ -17,15 +17,11 @@ import { ORDER_STATUSES } from "../../shared/types";
 
 const timestamps = {
   createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at")
-    .notNull()
-    .defaultNow()
-    .onUpdateNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 };
 const id = () => int("id", { unsigned: true }).autoincrement().primaryKey();
 const fk = (name: string) => int(name, { unsigned: true });
 const cents = (name: string) => int(name, { unsigned: true });
-
 
 // ── Admin ────────────────────────────────────────────────────────────────
 export const adminUsers = mysqlTable("admin_users", {
@@ -156,7 +152,10 @@ export const products = mysqlTable(
     archivedAt: datetime("archived_at"),
     ...timestamps,
   },
-  (t) => [index("products_category_idx").on(t.categoryId), index("products_age_idx").on(t.ageGroupId)],
+  (t) => [
+    index("products_category_idx").on(t.categoryId),
+    index("products_age_idx").on(t.ageGroupId),
+  ],
 );
 
 export const productImages = mysqlTable("product_images", {

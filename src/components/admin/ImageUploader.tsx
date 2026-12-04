@@ -14,8 +14,14 @@ type Folder = "products" | "categories" | "content" | "instagram";
 /** Resize in the browser, ask the server for a presigned URL, PUT the file straight to storage. */
 export async function uploadImage(file: File, folder: Folder): Promise<ImageRef> {
   const { blob, type } = await resizeImage(file);
-  const { key, uploadUrl, publicUrl } = await presignUpload({ data: { folder, contentType: type, size: blob.size } });
-  const res = await fetch(uploadUrl, { method: "PUT", body: blob, headers: { "content-type": type } });
+  const { key, uploadUrl, publicUrl } = await presignUpload({
+    data: { folder, contentType: type, size: blob.size },
+  });
+  const res = await fetch(uploadUrl, {
+    method: "PUT",
+    body: blob,
+    headers: { "content-type": type },
+  });
   if (!res.ok) throw new Error(`upload failed: ${res.status}`);
   return { url: publicUrl, key };
 }
@@ -63,13 +69,22 @@ export function ImageUploader({
           aria-label={`Descripción de la foto ${i + 1}`}
           placeholder="Descripción (opcional)"
           value={img.alt ?? ""}
-          onChange={(e) => onChange(value.map((v, j) => (j === i ? { ...v, alt: e.target.value } : v)))}
+          onChange={(e) =>
+            onChange(value.map((v, j) => (j === i ? { ...v, alt: e.target.value } : v)))
+          }
           className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-a-secondary"
         />
       ) : (
-        <span className="flex-1 truncate text-[13px] text-a-secondary">{i === 0 && max > 1 ? "Portada" : ""}</span>
+        <span className="flex-1 truncate text-[13px] text-a-secondary">
+          {i === 0 && max > 1 ? "Portada" : ""}
+        </span>
       )}
-      <button type="button" aria-label="Quitar foto" onClick={() => onChange(value.filter((_, j) => j !== i))} className="grid h-11 w-11 place-items-center rounded-full text-a-secondary hover:bg-a-fill">
+      <button
+        type="button"
+        aria-label="Quitar foto"
+        onClick={() => onChange(value.filter((_, j) => j !== i))}
+        className="grid h-11 w-11 place-items-center rounded-full text-a-secondary hover:bg-a-fill"
+      >
         <X className="h-4 w-4" />
       </button>
     </div>
@@ -87,7 +102,10 @@ export function ImageUploader({
         (max > 1 ? (
           <div className="divide-y divide-a-separator">
             <SortableList
-              items={value.map((img, i) => ({ img, id: occurrenceIds(value.map((v) => v.url))[i]! }))}
+              items={value.map((img, i) => ({
+                img,
+                id: occurrenceIds(value.map((v) => v.url))[i]!,
+              }))}
               getId={(x) => x.id}
               onReorder={(next) => onChange(next.map((x) => x.img))}
               renderItem={(x, i) => thumb(x.img, i)}
@@ -103,8 +121,18 @@ export function ImageUploader({
           disabled={busy > 0}
           className="flex min-h-11 w-full items-center gap-2 px-4 py-2.5 text-[15px] text-a-accent-text disabled:opacity-60"
         >
-          {busy > 0 ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-          {busy > 0 ? "Subiendo…" : value.length && max === 1 ? "Cambiar foto" : max > 1 ? "Agregar fotos" : "Elegir foto"}
+          {busy > 0 ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <ImagePlus className="h-4 w-4" />
+          )}
+          {busy > 0
+            ? "Subiendo…"
+            : value.length && max === 1
+              ? "Cambiar foto"
+              : max > 1
+                ? "Agregar fotos"
+                : "Elegir foto"}
         </button>
       )}
       <input

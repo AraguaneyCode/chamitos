@@ -27,5 +27,7 @@ describe("content", () => {
     expect(contentSchemas[key].safeParse(defaultContent[key]).success).toBe(true),
   );
   it("rejects a hero without title", () =>
-    expect(contentSchemas["home.hero"].safeParse({ ...defaultContent["home.hero"], title: "" }).success).toBe(false));
+    expect(
+      contentSchemas["home.hero"].safeParse({ ...defaultContent["home.hero"], title: "" }).success,
+    ).toBe(false));
 });

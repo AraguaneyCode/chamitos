@@ -21,7 +21,12 @@ export function useCartView() {
     const product = byId.get(l.productId) ?? null;
     const size = product?.sizes.find((s) => s.label === l.size);
     const problem = !q.data ? null : !product || !size ? "gone" : size.soldOut ? "sold_out" : null;
-    return { ...l, product, problem, lineTotalCents: product && !problem ? product.priceCents * l.qty : 0 };
+    return {
+      ...l,
+      product,
+      problem,
+      lineTotalCents: product && !problem ? product.priceCents * l.qty : 0,
+    };
   });
   const valid = lines.filter((l) => l.product && !l.problem);
   return {

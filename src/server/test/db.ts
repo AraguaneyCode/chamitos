@@ -14,7 +14,9 @@ export async function createTestDb(): Promise<{ db: Db; reset(): Promise<void> }
   const db = shared;
   if (!migrated) {
     await db.execute(sql.raw("SET FOREIGN_KEY_CHECKS = 0"));
-    const [rows] = (await db.execute(sql.raw("SHOW TABLES"))) as unknown as [Record<string, string>[]];
+    const [rows] = (await db.execute(sql.raw("SHOW TABLES"))) as unknown as [
+      Record<string, string>[],
+    ];
     for (const row of rows) await db.execute(sql.raw(`DROP TABLE \`${Object.values(row)[0]}\``));
     await db.execute(sql.raw("SET FOREIGN_KEY_CHECKS = 1"));
     await migrate(db, { migrationsFolder: "drizzle" });
@@ -23,11 +25,14 @@ export async function createTestDb(): Promise<{ db: Db; reset(): Promise<void> }
   return {
     db,
     async reset() {
-      const [rows] = (await db.execute(sql.raw("SHOW TABLES"))) as unknown as [Record<string, string>[]];
+      const [rows] = (await db.execute(sql.raw("SHOW TABLES"))) as unknown as [
+        Record<string, string>[],
+      ];
       await db.execute(sql.raw("SET FOREIGN_KEY_CHECKS = 0"));
       for (const row of rows) {
         const name = Object.values(row)[0];
-        if (name && name !== "__drizzle_migrations") await db.execute(sql.raw(`TRUNCATE TABLE \`${name}\``));
+        if (name && name !== "__drizzle_migrations")
+          await db.execute(sql.raw(`TRUNCATE TABLE \`${name}\``));
       }
       await db.execute(sql.raw("SET FOREIGN_KEY_CHECKS = 1"));
       // TRUNCATE resets AUTO_INCREMENT; restore the production starting number.

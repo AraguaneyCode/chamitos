@@ -1,7 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Headphones, Heart, RotateCcw, ShieldCheck, Star, Truck } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Headphones,
+  Heart,
+  RotateCcw,
+  ShieldCheck,
+  Star,
+  Truck,
+} from "lucide-react";
 
 import { CloudEdge, SectionTitle, Sun } from "@/components/site/Decor";
 import { InstagramBlock } from "@/components/site/InstagramBlock";
@@ -17,7 +27,9 @@ export const Route = createFileRoute("/_site/")({
     return context.queryClient.ensureQueryData(shellQuery);
   },
   head: ({ loaderData }) => ({
-    meta: loaderData ? pageMeta(loaderData.content.seo.title, loaderData.content.seo.description) : [],
+    meta: loaderData
+      ? pageMeta(loaderData.content.seo.title, loaderData.content.seo.description)
+      : [],
   }),
   component: Index,
 });
@@ -51,14 +63,24 @@ function Index() {
         <section className="relative overflow-hidden bg-sky text-primary-foreground">
           <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-14 md:grid-cols-2 md:pt-20">
             <div className="pb-10 md:pb-24">
-              {hero.eyebrow && <p className="mb-3 inline-block rounded-full bg-background/20 px-4 py-1 text-sm font-semibold">{hero.eyebrow}</p>}
+              {hero.eyebrow && (
+                <p className="mb-3 inline-block rounded-full bg-background/20 px-4 py-1 text-sm font-semibold">
+                  {hero.eyebrow}
+                </p>
+              )}
               <h1 className="text-5xl font-bold leading-tight md:text-6xl">{hero.title}</h1>
               {hero.subtitle && <p className="mt-4 max-w-md text-lg opacity-90">{hero.subtitle}</p>}
               <div className="mt-8 flex flex-wrap gap-3">
-                <SmartLink href={hero.primaryCta.href} className="rounded-full bg-primary px-7 py-3 font-bold shadow-lg transition hover:scale-105">
+                <SmartLink
+                  href={hero.primaryCta.href}
+                  className="rounded-full bg-primary px-7 py-3 font-bold shadow-lg transition hover:scale-105"
+                >
                   {hero.primaryCta.label}
                 </SmartLink>
-                <SmartLink href={hero.secondaryCta.href} className="rounded-full bg-background/20 px-7 py-3 font-bold hover:bg-background/30">
+                <SmartLink
+                  href={hero.secondaryCta.href}
+                  className="rounded-full bg-background/20 px-7 py-3 font-bold hover:bg-background/30"
+                >
                   {hero.secondaryCta.label}
                 </SmartLink>
               </div>
@@ -66,7 +88,12 @@ function Index() {
             {hero.image.url && (
               <div className="relative mx-auto w-full max-w-md">
                 <div className="absolute inset-6 rounded-full bg-peach" />
-                <img src={hero.image.url} alt="" fetchPriority="high" className="relative aspect-square w-full rounded-full object-cover p-6" />
+                <img
+                  src={hero.image.url}
+                  alt=""
+                  fetchPriority="high"
+                  className="relative aspect-square w-full rounded-full object-cover p-6"
+                />
                 <Sun className="absolute -right-2 top-4 h-16 w-16" />
               </div>
             )}
@@ -88,7 +115,12 @@ function Index() {
             <Link key={a.id} to="/tienda" search={{ age: a.slug }} className="group text-center">
               <div className={`overflow-hidden rounded-3xl ${ageBg[i % ageBg.length]}`}>
                 {a.imageUrl ? (
-                  <img src={a.imageUrl} alt={a.name} loading="lazy" className="aspect-[3/4] w-full object-cover transition group-hover:scale-105" />
+                  <img
+                    src={a.imageUrl}
+                    alt={a.name}
+                    loading="lazy"
+                    className="aspect-[3/4] w-full object-cover transition group-hover:scale-105"
+                  />
                 ) : (
                   <div className="aspect-[3/4] w-full" />
                 )}
@@ -104,10 +136,18 @@ function Index() {
 
       {content["home.categories_section"].visible && categories.length > 0 && (
         <section className="mx-auto max-w-5xl px-4 py-24">
-          <SectionTitle title={content["home.categories_section"].title} sub={content["home.categories_section"].subtitle} />
+          <SectionTitle
+            title={content["home.categories_section"].title}
+            sub={content["home.categories_section"].subtitle}
+          />
           <div className="flex flex-wrap justify-center gap-3">
             {categories.map((c) => (
-              <Link key={c.id} to="/tienda" search={{ category: c.slug }} className="rounded-full border-2 border-border bg-card px-6 py-2.5 font-semibold transition hover:border-primary hover:bg-primary hover:text-primary-foreground">
+              <Link
+                key={c.id}
+                to="/tienda"
+                search={{ category: c.slug }}
+                className="rounded-full border-2 border-border bg-card px-6 py-2.5 font-semibold transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+              >
                 {c.name}
               </Link>
             ))}
@@ -123,7 +163,12 @@ function Index() {
               {offer.image.url && (
                 <div className="relative mx-auto w-full max-w-md">
                   <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[3rem] bg-peach" />
-                  <img src={offer.image.url} alt="" loading="lazy" className="relative aspect-square w-full rounded-[3rem] object-cover" />
+                  <img
+                    src={offer.image.url}
+                    alt=""
+                    loading="lazy"
+                    className="relative aspect-square w-full rounded-[3rem] object-cover"
+                  />
                 </div>
               )}
               <div>
@@ -142,7 +187,10 @@ function Index() {
                     </li>
                   ))}
                 </ul>
-                <SmartLink href={offer.cta.href} className="mt-8 inline-block rounded-full bg-primary px-7 py-3 font-bold text-primary-foreground hover:scale-105">
+                <SmartLink
+                  href={offer.cta.href}
+                  className="mt-8 inline-block rounded-full bg-primary px-7 py-3 font-bold text-primary-foreground hover:scale-105"
+                >
                   {offer.cta.label}
                 </SmartLink>
               </div>
@@ -173,7 +221,9 @@ function Index() {
               <ProductCard key={p.id} p={p} />
             ))}
           </div>
-          {featured.data?.length === 0 && <p className="text-center text-muted-foreground">Pronto tendremos productos aquí.</p>}
+          {featured.data?.length === 0 && (
+            <p className="text-center text-muted-foreground">Pronto tendremos productos aquí.</p>
+          )}
         </section>
       )}
 
@@ -211,12 +261,18 @@ function Index() {
 
       {content["home.newsletter"].visible && <Newsletter />}
 
-      {content["home.instagram"].visible && <InstagramBlock block={content["home.instagram"]} settings={settings} />}
+      {content["home.instagram"].visible && (
+        <InstagramBlock block={content["home.instagram"]} settings={settings} />
+      )}
     </>
   );
 }
 
-function Reviews({ reviews }: { reviews: { id: number; quote: string; author: string; role: string }[] }) {
+function Reviews({
+  reviews,
+}: {
+  reviews: { id: number; quote: string; author: string; role: string }[];
+}) {
   const [i, setI] = useState(0);
   const r = reviews[i % reviews.length]!;
   return (
@@ -226,10 +282,18 @@ function Reviews({ reviews }: { reviews: { id: number; quote: string; author: st
       {r.role && <p className="text-sm text-muted-foreground">{r.role}</p>}
       {reviews.length > 1 && (
         <>
-          <button aria-label="Reseña anterior" onClick={() => setI((i + reviews.length - 1) % reviews.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-card p-2 shadow">
+          <button
+            aria-label="Reseña anterior"
+            onClick={() => setI((i + reviews.length - 1) % reviews.length)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-card p-2 shadow"
+          >
             <ChevronLeft />
           </button>
-          <button aria-label="Siguiente reseña" onClick={() => setI((i + 1) % reviews.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-card p-2 shadow">
+          <button
+            aria-label="Siguiente reseña"
+            onClick={() => setI((i + 1) % reviews.length)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-card p-2 shadow"
+          >
             <ChevronRight />
           </button>
         </>
@@ -265,13 +329,25 @@ function Newsletter() {
             }}
             className="mx-auto mt-6 flex max-w-md gap-2 rounded-full bg-background p-1.5"
           >
-            <input required name="email" type="email" placeholder="Tu correo electrónico" aria-label="Correo electrónico" className="min-w-0 flex-1 rounded-full bg-transparent px-4 text-foreground outline-hidden" />
-            <button disabled={state === "sending"} className="rounded-full bg-primary px-6 py-2.5 font-bold">
+            <input
+              required
+              name="email"
+              type="email"
+              placeholder="Tu correo electrónico"
+              aria-label="Correo electrónico"
+              className="min-w-0 flex-1 rounded-full bg-transparent px-4 text-foreground outline-hidden"
+            />
+            <button
+              disabled={state === "sending"}
+              className="rounded-full bg-primary px-6 py-2.5 font-bold"
+            >
               Suscribirme
             </button>
           </form>
         )}
-        {state === "error" && <p className="mt-3 text-sm">No pudimos guardar tu correo. Intenta de nuevo más tarde.</p>}
+        {state === "error" && (
+          <p className="mt-3 text-sm">No pudimos guardar tu correo. Intenta de nuevo más tarde.</p>
+        )}
       </div>
       <CloudEdge className="text-background" />
     </section>

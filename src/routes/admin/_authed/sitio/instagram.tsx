@@ -35,8 +35,18 @@ function InstagramEditor() {
         <TextField label="Título" value={b.title} onChange={(v) => set({ title: v })} />
         <TextField label="Texto" value={b.subtitle} onChange={(v) => set({ subtitle: v })} />
       </GroupedSection>
-      <GroupedSection title="Fotos" footer="Hasta 6 fotos. Cada una enlaza a tu perfil de Instagram.">
-        <ImageUploader folder="instagram" max={6} value={b.images} onChange={(v) => set({ images: v.map((i) => ({ url: i.url, ...(i.key ? { key: i.key } : {}) })) })} />
+      <GroupedSection
+        title="Fotos"
+        footer="Hasta 6 fotos. Cada una enlaza a tu perfil de Instagram."
+      >
+        <ImageUploader
+          folder="instagram"
+          max={6}
+          value={b.images}
+          onChange={(v) =>
+            set({ images: v.map((i) => ({ url: i.url, ...(i.key ? { key: i.key } : {}) })) })
+          }
+        />
       </GroupedSection>
       <SaveBar dirty={ed.dirty} saving={ed.saving} onSave={ed.save} onDiscard={ed.discard} />
     </>

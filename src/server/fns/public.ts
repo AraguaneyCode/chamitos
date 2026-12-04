@@ -2,7 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { getDb } from "../db/client.server";
-import { getCartProducts, getPublicPage, getPublicProduct, getSiteShell, listPublicProducts } from "../services/catalog.server";
+import {
+  getCartProducts,
+  getPublicPage,
+  getPublicProduct,
+  getSiteShell,
+  listPublicProducts,
+} from "../services/catalog.server";
 import { getOrderByToken } from "../services/orders.server";
 
 export const productFiltersSchema = z.object({
@@ -23,7 +29,9 @@ export const qk = {
   page: (slug: string) => ["page", slug] as const,
 };
 
-export const fetchSiteShell = createServerFn({ method: "GET" }).handler(() => getSiteShell(getDb()));
+export const fetchSiteShell = createServerFn({ method: "GET" }).handler(() =>
+  getSiteShell(getDb()),
+);
 
 export const fetchProducts = createServerFn({ method: "GET" })
   .inputValidator(productFiltersSchema)

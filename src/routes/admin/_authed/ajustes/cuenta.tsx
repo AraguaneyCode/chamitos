@@ -4,7 +4,14 @@ import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { buttonDestructive, buttonPrimary, FormRow, GroupedSection, inputClass, PageHeader } from "@/components/admin/Grouped";
+import {
+  buttonDestructive,
+  buttonPrimary,
+  FormRow,
+  GroupedSection,
+  inputClass,
+  PageHeader,
+} from "@/components/admin/Grouped";
 import { changePasswordFn, logoutFn } from "@/server/fns/admin-auth";
 
 export const Route = createFileRoute("/admin/_authed/ajustes/cuenta")({
@@ -37,13 +44,30 @@ function Account() {
         <GroupedSection title="Cambiar contraseña" footer="Mínimo 10 caracteres.">
           <input type="text" autoComplete="username" value={admin.email} readOnly hidden />
           <FormRow label="Actual" htmlFor="cur">
-            <input id="cur" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={inputClass} />
+            <input
+              id="cur"
+              type="password"
+              autoComplete="current-password"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+              className={inputClass}
+            />
           </FormRow>
           <FormRow label="Nueva" htmlFor="new">
-            <input id="new" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={inputClass} />
+            <input
+              id="new"
+              type="password"
+              autoComplete="new-password"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+              className={inputClass}
+            />
           </FormRow>
         </GroupedSection>
-        <button disabled={!current || next.length < 10 || change.isPending} className={`${buttonPrimary} mb-10`}>
+        <button
+          disabled={!current || next.length < 10 || change.isPending}
+          className={`${buttonPrimary} mb-10`}
+        >
           Cambiar contraseña
         </button>
       </form>

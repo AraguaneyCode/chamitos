@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 /** An uploaded image. `key` is the storage key (absent for external URLs). */
-export const imageSchema = z.object({ url: z.string().max(500), key: z.string().max(300).optional() });
+export const imageSchema = z.object({
+  url: z.string().max(500),
+  key: z.string().max(300).optional(),
+});
 export type ImageRef = z.infer<typeof imageSchema>;
 
 const text = (max: number) => z.string().trim().max(max);
@@ -36,10 +39,22 @@ export const contentSchemas = {
   "home.brands": z.object({ visible, names: z.array(required(40)).max(12) }),
   "home.trust_badges": z.object({
     visible,
-    items: z.array(z.object({ icon: z.enum(TRUST_ICONS), title: required(60), text: text(120) })).max(6),
+    items: z
+      .array(z.object({ icon: z.enum(TRUST_ICONS), title: required(60), text: text(120) }))
+      .max(6),
   }),
-  "home.newsletter": z.object({ visible, title: required(120), text: text(300), successText: required(200) }),
-  "home.instagram": z.object({ visible, title: required(120), subtitle: text(300), images: z.array(imageSchema).max(6) }),
+  "home.newsletter": z.object({
+    visible,
+    title: required(120),
+    text: text(300),
+    successText: required(200),
+  }),
+  "home.instagram": z.object({
+    visible,
+    title: required(120),
+    subtitle: text(300),
+    images: z.array(imageSchema).max(6),
+  }),
   footer: z.object({
     tagline: text(300),
     columns: z.array(z.object({ title: required(60), links: z.array(link).max(8) })).max(4),
@@ -64,7 +79,8 @@ export const defaultContent: ContentMap = {
     visible: true,
     eyebrow: "Nueva colección de temporada",
     title: "¡Elige la ropa perfecta!",
-    subtitle: "Conjuntos suaves y alegres de algodón orgánico, delicados con la piel de los más pequeños y listos para cada aventura.",
+    subtitle:
+      "Conjuntos suaves y alegres de algodón orgánico, delicados con la piel de los más pequeños y listos para cada aventura.",
     image: noImage,
     primaryCta: { label: "Comprar ahora", href: "/tienda" },
     secondaryCta: { label: "Nuestra historia", href: "/nosotros" },
@@ -78,7 +94,8 @@ export const defaultContent: ContentMap = {
   "home.categories_section": {
     visible: true,
     title: "Categorías",
-    subtitle: "Todo lo que tu peque necesita, desde los primeros bodies hasta los abrigos de invierno.",
+    subtitle:
+      "Todo lo que tu peque necesita, desde los primeros bodies hasta los abrigos de invierno.",
   },
   "home.offer": {
     visible: true,
@@ -87,13 +104,22 @@ export const defaultContent: ContentMap = {
     image: noImage,
     bullets: [
       { title: "Telas orgánicas", text: "Algodón certificado, suave con la piel sensible." },
-      { title: "Diseño pensado", text: "Broches, elasticidad y cortes cómodos para cambiar fácil." },
-      { title: "Hecha para durar", text: "Prendas resistentes que puedes heredar al próximo peque." },
+      {
+        title: "Diseño pensado",
+        text: "Broches, elasticidad y cortes cómodos para cambiar fácil.",
+      },
+      {
+        title: "Hecha para durar",
+        text: "Prendas resistentes que puedes heredar al próximo peque.",
+      },
     ],
     cta: { label: "Conócenos", href: "/nosotros" },
   },
   "home.featured": { visible: true, title: "Productos destacados" },
-  "home.brands": { visible: true, names: ["Little Lamb", "Bubbly", "Cotton Cloud", "Tiny Toes", "Hoppy", "Wee Bee"] },
+  "home.brands": {
+    visible: true,
+    names: ["Little Lamb", "Bubbly", "Cotton Cloud", "Tiny Toes", "Hoppy", "Wee Bee"],
+  },
   "home.trust_badges": {
     visible: true,
     items: [
@@ -144,7 +170,10 @@ export const defaultContent: ContentMap = {
     ],
     copyright: "© 2026 Kidloo. Hecho con amor para los más pequeños.",
   },
-  seo: { title: "Kidloo — Ropa para bebés y niños", description: "Ropa suave y alegre para bebés y niños. Pide fácil por WhatsApp." },
+  seo: {
+    title: "Kidloo — Ropa para bebés y niños",
+    description: "Ropa suave y alegre para bebés y niños. Pide fácil por WhatsApp.",
+  },
   "shop.header": { title: "Tienda", subtitle: "" },
   "cart.header": { title: "Tu carrito", subtitle: "" },
   order_confirmation: {

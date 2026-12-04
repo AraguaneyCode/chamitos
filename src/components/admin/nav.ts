@@ -19,7 +19,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; ownerOnly?: boolean; badge?: "newOrders" };
+export type NavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  ownerOnly?: boolean;
+  badge?: "newOrders";
+};
 export type NavGroup = { title: string; items: NavItem[] };
 
 export const NAV: NavGroup[] = [

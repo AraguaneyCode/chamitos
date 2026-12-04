@@ -19,16 +19,26 @@ beforeEach(async () => {
 
 describe("admin users", () => {
   it("creates staff, rejects duplicate email", async () => {
-    const u = await createAdmin(db, { email: "Ana@K.test", name: "Ana", password: "clave-segura-99" });
+    const u = await createAdmin(db, {
+      email: "Ana@K.test",
+      name: "Ana",
+      password: "clave-segura-99",
+    });
     expect(u).toMatchObject({ email: "ana@k.test", isOwner: false, active: true });
-    await expect(createAdmin(db, { email: "ana@k.test", name: "Otra", password: "clave-segura-99" })).rejects.toThrow("EMAIL_TAKEN");
+    await expect(
+      createAdmin(db, { email: "ana@k.test", name: "Otra", password: "clave-segura-99" }),
+    ).rejects.toThrow("EMAIL_TAKEN");
     expect((await listAdmins(db)).map((a) => a.email)).toEqual(["owner@k.test", "ana@k.test"]);
   });
   it("owner cannot deactivate self", async () => {
     await expect(setAdminActive(db, ownerId, ownerId, false)).rejects.toThrow("SELF");
   });
   it("deactivated admin's sessions revoked", async () => {
-    const u = await createAdmin(db, { email: "ana@k.test", name: "Ana", password: "clave-segura-99" });
+    const u = await createAdmin(db, {
+      email: "ana@k.test",
+      name: "Ana",
+      password: "clave-segura-99",
+    });
     const r = await login(db, "ana@k.test", "clave-segura-99", "1.1.1.1");
     if (!r.ok) throw new Error(r.code);
     await setAdminActive(db, ownerId, u.id, false);

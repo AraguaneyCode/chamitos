@@ -14,11 +14,18 @@ export const contentQueryKey = ["admin", "content"] as const;
 export function useContentEditor<K extends ContentKey>(keys: readonly K[]) {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: contentQueryKey, queryFn: () => getContentFn() });
-  const initial = useMemo(() => (data ? (Object.fromEntries(keys.map((k) => [k, data[k]])) as Pick<ContentMap, K>) : null), [data, keys]);
+  const initial = useMemo(
+    () =>
+      data ? (Object.fromEntries(keys.map((k) => [k, data[k]])) as Pick<ContentMap, K>) : null,
+    [data, keys],
+  );
   const [draft, setDraft] = useState<Pick<ContentMap, K> | null>(initial);
   useEffect(() => setDraft(initial), [initial]);
 
-  const changed = draft && initial ? keys.filter((k) => JSON.stringify(draft[k]) !== JSON.stringify(initial[k])) : [];
+  const changed =
+    draft && initial
+      ? keys.filter((k) => JSON.stringify(draft[k]) !== JSON.stringify(initial[k]))
+      : [];
   const errors = new Map<K, string>();
   if (draft) {
     for (const k of changed) {
@@ -41,7 +48,8 @@ export function useContentEditor<K extends ContentKey>(keys: readonly K[]) {
 
   return {
     draft,
-    set: <T extends K>(key: T, value: ContentMap[T]) => setDraft((d) => (d ? { ...d, [key]: value } : d)),
+    set: <T extends K>(key: T, value: ContentMap[T]) =>
+      setDraft((d) => (d ? { ...d, [key]: value } : d)),
     dirty: changed.length > 0,
     errors,
     saving: save.isPending,

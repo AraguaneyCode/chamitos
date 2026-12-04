@@ -26,7 +26,9 @@ describe("parseMoneyInput", () => {
     ["1.250", 125000],
   ])("%s → %i", (s, c) => expect(parseMoneyInput(s)).toBe(c));
   it("empty → null (a convenir)", () => expect(parseMoneyInput("")).toBeNull());
-  it.each(["abc", "-3", "1,2,3,4.5.6", "12,34,56"])("rejects %s", (s) => expect(parseMoneyInput(s)).toBeUndefined());
+  it.each(["abc", "-3", "1,2,3,4.5.6", "12,34,56"])("rejects %s", (s) =>
+    expect(parseMoneyInput(s)).toBeUndefined(),
+  );
 });
 
 describe("centsToInput", () => {

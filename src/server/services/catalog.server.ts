@@ -1,7 +1,19 @@
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, type SQL } from "drizzle-orm";
 
-import { CONTENT_KEYS, contentSchemas, defaultContent, type ContentKey, type ContentMap } from "@/shared/content";
-import type { PublicPage, PublicProduct, PublicProductDetail, SiteShell, Taxon } from "@/shared/types";
+import {
+  CONTENT_KEYS,
+  contentSchemas,
+  defaultContent,
+  type ContentKey,
+  type ContentMap,
+} from "@/shared/content";
+import type {
+  PublicPage,
+  PublicProduct,
+  PublicProductDetail,
+  SiteShell,
+  Taxon,
+} from "@/shared/types";
 import type { Db } from "../db/client.server";
 import * as t from "../db/schema";
 import { getPublicSettings } from "./settings.server";
@@ -21,11 +33,29 @@ export async function getAllContent(db: Db): Promise<ContentMap> {
   return out as ContentMap;
 }
 
-async function taxons(db: Db, table: typeof t.categories | typeof t.ageGroups, fkCol: typeof t.products.categoryId): Promise<Taxon[]> {
-  const rows = await db.select().from(table).where(eq(table.active, true)).orderBy(asc(table.sortOrder), asc(table.id));
-  const counts = await db.select({ id: fkCol, n: count() }).from(t.products).where(isPublished()).groupBy(fkCol);
+async function taxons(
+  db: Db,
+  table: typeof t.categories | typeof t.ageGroups,
+  fkCol: typeof t.products.categoryId,
+): Promise<Taxon[]> {
+  const rows = await db
+    .select()
+    .from(table)
+    .where(eq(table.active, true))
+    .orderBy(asc(table.sortOrder), asc(table.id));
+  const counts = await db
+    .select({ id: fkCol, n: count() })
+    .from(t.products)
+    .where(isPublished())
+    .groupBy(fkCol);
   const byId = new Map(counts.map((c) => [c.id, c.n]));
-  return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, imageUrl: r.imageUrl, productCount: byId.get(r.id) ?? 0 }));
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    slug: r.slug,
+    imageUrl: r.imageUrl,
+    productCount: byId.get(r.id) ?? 0,
+  }));
 }
 
 export async function getSiteShell(db: Db): Promise<SiteShell> {
@@ -34,9 +64,21 @@ export async function getSiteShell(db: Db): Promise<SiteShell> {
     getAllContent(db),
     taxons(db, t.categories, t.products.categoryId),
     taxons(db, t.ageGroups, t.products.ageGroupId),
-    db.select().from(t.reviews).where(eq(t.reviews.active, true)).orderBy(asc(t.reviews.sortOrder), asc(t.reviews.id)),
-    db.select().from(t.deliveryMethods).where(eq(t.deliveryMethods.active, true)).orderBy(asc(t.deliveryMethods.sortOrder), asc(t.deliveryMethods.id)),
-    db.select().from(t.paymentMethods).where(eq(t.paymentMethods.active, true)).orderBy(asc(t.paymentMethods.sortOrder), asc(t.paymentMethods.id)),
+    db
+      .select()
+      .from(t.reviews)
+      .where(eq(t.reviews.active, true))
+      .orderBy(asc(t.reviews.sortOrder), asc(t.reviews.id)),
+    db
+      .select()
+      .from(t.deliveryMethods)
+      .where(eq(t.deliveryMethods.active, true))
+      .orderBy(asc(t.deliveryMethods.sortOrder), asc(t.deliveryMethods.id)),
+    db
+      .select()
+      .from(t.paymentMethods)
+      .where(eq(t.paymentMethods.active, true))
+      .orderBy(asc(t.paymentMethods.sortOrder), asc(t.paymentMethods.id)),
   ]);
   return {
     settings,
@@ -112,12 +154,18 @@ export async function listPublicProducts(db: Db, f: ProductFilters): Promise<Pub
   if (f.tab === "sale") where.push(isNotNull(t.products.compareAtCents));
   if (f.featured) where.push(eq(t.products.isFeatured, true));
   if (f.category) {
-    const [c] = await db.select({ id: t.categories.id }).from(t.categories).where(eq(t.categories.slug, f.category));
+    const [c] = await db
+      .select({ id: t.categories.id })
+      .from(t.categories)
+      .where(eq(t.categories.slug, f.category));
     if (!c) return [];
     where.push(eq(t.products.categoryId, c.id));
   }
   if (f.age) {
-    const [a] = await db.select({ id: t.ageGroups.id }).from(t.ageGroups).where(eq(t.ageGroups.slug, f.age));
+    const [a] = await db
+      .select({ id: t.ageGroups.id })
+      .from(t.ageGroups)
+      .where(eq(t.ageGroups.slug, f.age));
     if (!a) return [];
     where.push(eq(t.products.ageGroupId, a.id));
   }
@@ -127,25 +175,45 @@ export async function listPublicProducts(db: Db, f: ProductFilters): Promise<Pub
       : f.sort === "high"
         ? [desc(t.products.priceCents)]
         : [asc(t.products.sortOrder), desc(t.products.id)];
-  const rows = await db.query.products.findMany({ where: and(...where), with: productWith, orderBy });
+  const rows = await db.query.products.findMany({
+    where: and(...where),
+    with: productWith,
+    orderBy,
+  });
   return rows.map(toPublic);
 }
 
 export async function getPublicProduct(db: Db, slug: string): Promise<PublicProductDetail | null> {
-  const p = await db.query.products.findFirst({ where: and(eq(t.products.slug, slug), isPublished()), with: productWith });
+  const p = await db.query.products.findFirst({
+    where: and(eq(t.products.slug, slug), isPublished()),
+    with: productWith,
+  });
   return p ? toDetail(p) : null;
 }
 
 /** Products for the cart; unpublished ones are simply absent from the result. */
 export async function getCartProducts(db: Db, ids: number[]): Promise<PublicProductDetail[]> {
   if (!ids.length) return [];
-  const rows = await db.query.products.findMany({ where: and(inArray(t.products.id, ids), isPublished()), with: productWith });
+  const rows = await db.query.products.findMany({
+    where: and(inArray(t.products.id, ids), isPublished()),
+    with: productWith,
+  });
   return rows.map(toDetail);
 }
 
 export async function getPublicPage(db: Db, slug: string): Promise<PublicPage | null> {
-  const [p] = await db.select().from(t.pages).where(and(eq(t.pages.slug, slug), eq(t.pages.visible, true)));
+  const [p] = await db
+    .select()
+    .from(t.pages)
+    .where(and(eq(t.pages.slug, slug), eq(t.pages.visible, true)));
   return p
-    ? { slug: p.slug, title: p.title, body: p.body, imageUrl: p.imageUrl, seoTitle: p.seoTitle, seoDescription: p.seoDescription }
+    ? {
+        slug: p.slug,
+        title: p.title,
+        body: p.body,
+        imageUrl: p.imageUrl,
+        seoTitle: p.seoTitle,
+        seoDescription: p.seoDescription,
+      }
     : null;
 }

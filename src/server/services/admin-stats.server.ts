@@ -55,7 +55,8 @@ export async function getDashboard(db: Db, now: Date): Promise<Dashboard> {
   ]);
 
   const byDay = new Map<string, number>();
-  for (const r of recent) byDay.set(localDay(r.createdAt), (byDay.get(localDay(r.createdAt)) ?? 0) + r.totalCents);
+  for (const r of recent)
+    byDay.set(localDay(r.createdAt), (byDay.get(localDay(r.createdAt)) ?? 0) + r.totalCents);
   const daily = Array.from({ length: 30 }, (_, i) => {
     const date = localDay(new Date(startOfLocalDay(today) + OFFSET_MS - (29 - i) * DAY));
     return { date, totalCents: byDay.get(date) ?? 0 };

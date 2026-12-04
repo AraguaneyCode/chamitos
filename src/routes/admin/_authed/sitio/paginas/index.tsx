@@ -17,7 +17,11 @@ function Pages() {
         title="Páginas"
         subtitle="Nosotros, envíos, guía de tallas y cualquier página informativa."
         actions={
-          <Link to="/admin/sitio/paginas/$slug" params={{ slug: "nueva" }} className={buttonPrimary}>
+          <Link
+            to="/admin/sitio/paginas/$slug"
+            params={{ slug: "nueva" }}
+            className={buttonPrimary}
+          >
             <Plus className="h-4 w-4" /> Nueva
           </Link>
         }
@@ -25,7 +29,11 @@ function Pages() {
       <ul className="divide-y divide-a-separator overflow-hidden rounded-xl bg-a-grouped">
         {data?.map((p) => (
           <li key={p.id}>
-            <Link to="/admin/sitio/paginas/$slug" params={{ slug: p.slug }} className="flex items-center gap-3 px-4 py-2.5 active:bg-a-fill">
+            <Link
+              to="/admin/sitio/paginas/$slug"
+              params={{ slug: p.slug }}
+              className="flex items-center gap-3 px-4 py-2.5 active:bg-a-fill"
+            >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px]">{p.title}</span>
                 <span className="text-[13px] text-a-secondary">

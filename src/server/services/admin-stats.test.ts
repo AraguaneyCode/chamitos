@@ -13,12 +13,21 @@ beforeEach(async () => {
   db = await seededDb();
 });
 
-async function order(at: string, status: (typeof orders.$inferSelect)["status"], shippingCents: number | null = null) {
+async function order(
+  at: string,
+  status: (typeof orders.$inferSelect)["status"],
+  shippingCents: number | null = null,
+) {
   const n = await placeOrder(db);
   const [o] = await db.select().from(orders).where(eq(orders.id, n));
   await db
     .update(orders)
-    .set({ createdAt: new Date(at), status, shippingCents, totalCents: o!.subtotalCents + (shippingCents ?? 0) })
+    .set({
+      createdAt: new Date(at),
+      status,
+      shippingCents,
+      totalCents: o!.subtotalCents + (shippingCents ?? 0),
+    })
     .where(eq(orders.id, n));
   return n;
 }

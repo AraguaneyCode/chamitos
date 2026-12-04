@@ -24,7 +24,13 @@ const kind = z.enum(["categories", "ageGroups"]);
 
 export const listProductsFn = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ q: z.string().max(100).optional(), categoryId: z.number().int().optional(), includeArchived: z.boolean().optional() }))
+  .inputValidator(
+    z.object({
+      q: z.string().max(100).optional(),
+      categoryId: z.number().int().optional(),
+      includeArchived: z.boolean().optional(),
+    }),
+  )
   .handler(({ data }) => listAdminProducts(getDb(), data));
 
 export const getProductFn = createServerFn({ method: "GET" })
@@ -65,7 +71,9 @@ export const listTaxonsFn = createServerFn({ method: "GET" })
 export const saveTaxonFn = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .inputValidator(z.object({ kind, taxon: taxonInputSchema }))
-  .handler(({ data }) => (data.kind === "categories" ? saveCategory : saveAgeGroup)(getDb(), data.taxon));
+  .handler(({ data }) =>
+    (data.kind === "categories" ? saveCategory : saveAgeGroup)(getDb(), data.taxon),
+  );
 
 export const reorderTaxonsFn = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
@@ -78,4 +86,6 @@ export const reorderTaxonsFn = createServerFn({ method: "POST" })
 export const deleteTaxonFn = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
   .inputValidator(z.object({ kind, id: z.number().int().positive() }))
-  .handler(({ data }) => (data.kind === "categories" ? deleteCategory : deleteAgeGroup)(getDb(), data.id));
+  .handler(({ data }) =>
+    (data.kind === "categories" ? deleteCategory : deleteAgeGroup)(getDb(), data.id),
+  );

@@ -7,7 +7,11 @@ export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   // An admin server function throws "UNAUTHORIZED" when the session is gone: go to login.
   const onError = (error: unknown) => {
-    if (typeof window !== "undefined" && error instanceof Error && error.message === "UNAUTHORIZED") {
+    if (
+      typeof window !== "undefined" &&
+      error instanceof Error &&
+      error.message === "UNAUTHORIZED"
+    ) {
       window.location.href = `/admin/login?next=${encodeURIComponent(window.location.pathname)}`;
     }
   };

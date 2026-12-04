@@ -7,7 +7,8 @@ describe("normalizeVePhone", () => {
     "%s → 584141234567",
     (input) => expect(normalizeVePhone(input)).toBe("584141234567"),
   );
-  it("accepts landlines (0212)", () => expect(normalizeVePhone("0212-555 1234")).toBe("582125551234"));
+  it("accepts landlines (0212)", () =>
+    expect(normalizeVePhone("0212-555 1234")).toBe("582125551234"));
   it.each(["12345", "hola", "", "0414-123", "+1 305 555 1234"])("rejects %s", (input) =>
     expect(normalizeVePhone(input)).toBeNull(),
   );

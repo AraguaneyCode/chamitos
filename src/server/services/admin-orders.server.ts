@@ -11,9 +11,16 @@ export async function countNewOrders(db: Db): Promise<number> {
   return row?.n ?? 0;
 }
 
-export type OrderFilters = { q?: string | undefined; status?: OrderStatus | undefined; page?: number | undefined };
+export type OrderFilters = {
+  q?: string | undefined;
+  status?: OrderStatus | undefined;
+  page?: number | undefined;
+};
 
-export async function listOrders(db: Db, f: OrderFilters): Promise<{ items: AdminOrderListItem[]; total: number }> {
+export async function listOrders(
+  db: Db,
+  f: OrderFilters,
+): Promise<{ items: AdminOrderListItem[]; total: number }> {
   const where: SQL[] = [];
   if (f.status) where.push(eq(orders.status, f.status));
   const q = f.q?.trim();
@@ -22,7 +29,8 @@ export async function listOrders(db: Db, f: OrderFilters): Promise<{ items: Admi
     const conds: SQL[] = [like(orders.customerName, `%${q}%`)];
     if (/^\d+$/.test(q) && q.length <= 9) conds.push(eq(orders.id, Number(q)));
     // Match phone digits regardless of how they were typed ("0414-123 4567" vs "4141234567").
-    if (digits.length >= 4) conds.push(sql`REGEXP_REPLACE(${orders.customerPhone}, '[^0-9]', '') LIKE ${`%${digits}%`}`);
+    if (digits.length >= 4)
+      conds.push(sql`REGEXP_REPLACE(${orders.customerPhone}, '[^0-9]', '') LIKE ${`%${digits}%`}`);
     where.push(or(...conds)!);
   }
   const cond = where.length ? and(...where) : undefined;
@@ -48,7 +56,11 @@ export async function listOrders(db: Db, f: OrderFilters): Promise<{ items: Admi
   ]);
   return {
     total: totalRow?.n ?? 0,
-    items: rows.map((r) => ({ ...r, itemCount: Number(r.itemCount), createdAt: r.createdAt.toISOString() })),
+    items: rows.map((r) => ({
+      ...r,
+      itemCount: Number(r.itemCount),
+      createdAt: r.createdAt.toISOString(),
+    })),
   };
 }
 
@@ -58,8 +70,15 @@ export async function getOrder(db: Db, number: number): Promise<AdminOrderDetail
     with: { items: { orderBy: [asc(orderItems.id)] }, events: { orderBy: [asc(orderEvents.id)] } },
   });
   if (!o) return null;
-  const adminIds = [...new Set(o.events.map((e) => e.adminUserId).filter((x): x is number => x !== null))];
-  const admins = adminIds.length ? await db.select({ id: adminUsers.id, name: adminUsers.name }).from(adminUsers).where(inArray(adminUsers.id, adminIds)) : [];
+  const adminIds = [
+    ...new Set(o.events.map((e) => e.adminUserId).filter((x): x is number => x !== null)),
+  ];
+  const admins = adminIds.length
+    ? await db
+        .select({ id: adminUsers.id, name: adminUsers.name })
+        .from(adminUsers)
+        .where(inArray(adminUsers.id, adminIds))
+    : [];
   const nameOf = new Map(admins.map((a) => [a.id, a.name]));
   return {
     number: o.id,
@@ -101,13 +120,27 @@ export async function getOrder(db: Db, number: number): Promise<AdminOrderDetail
   };
 }
 
-export async function setStatus(db: Db, number: number, to: OrderStatus, adminId: number): Promise<void> {
+export async function setStatus(
+  db: Db,
+  number: number,
+  to: OrderStatus,
+  adminId: number,
+): Promise<void> {
   await db.transaction(async (tx) => {
-    const [o] = await tx.select({ status: orders.status }).from(orders).where(eq(orders.id, number)).for("update");
+    const [o] = await tx
+      .select({ status: orders.status })
+      .from(orders)
+      .where(eq(orders.id, number))
+      .for("update");
     if (!o) throw new Error("NOT_FOUND");
     if (o.status === to) return;
     await tx.update(orders).set({ status: to }).where(eq(orders.id, number));
-    await tx.insert(orderEvents).values({ orderId: number, type: "status", data: { from: o.status, to }, adminUserId: adminId });
+    await tx.insert(orderEvents).values({
+      orderId: number,
+      type: "status",
+      data: { from: o.status, to },
+      adminUserId: adminId,
+    });
   });
 }
 
@@ -119,12 +152,22 @@ export type OrderPatch = {
 };
 
 /** Owner edits after the WhatsApp conversation. Totals are recomputed; each change is logged. */
-export async function updateOrder(db: Db, number: number, patch: OrderPatch, adminId: number): Promise<AdminOrderDetail> {
+export async function updateOrder(
+  db: Db,
+  number: number,
+  patch: OrderPatch,
+  adminId: number,
+): Promise<AdminOrderDetail> {
   await db.transaction(async (tx) => {
     const [o] = await tx.select().from(orders).where(eq(orders.id, number)).for("update");
     if (!o) throw new Error("NOT_FOUND");
-    const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, number)).orderBy(asc(orderItems.id));
-    const snapshot = () => items.map((i) => ({ id: i.id, name: i.productName, size: i.sizeLabel, qty: i.qty }));
+    const items = await tx
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, number))
+      .orderBy(asc(orderItems.id));
+    const snapshot = () =>
+      items.map((i) => ({ id: i.id, name: i.productName, size: i.sizeLabel, qty: i.qty }));
     const before = snapshot();
 
     const remove = new Set(patch.removeItemIds ?? []);
@@ -137,19 +180,25 @@ export async function updateOrder(db: Db, number: number, patch: OrderPatch, adm
         if (!Number.isInteger(qty) || qty < 1 || qty > 99) throw new Error("INVALID_QTY");
         it.qty = qty;
         it.lineTotalCents = it.unitPriceCents * qty;
-        await tx.update(orderItems).set({ qty, lineTotalCents: it.lineTotalCents }).where(eq(orderItems.id, it.id));
+        await tx
+          .update(orderItems)
+          .set({ qty, lineTotalCents: it.lineTotalCents })
+          .where(eq(orderItems.id, it.id));
         itemsChanged = true;
       }
     }
     const kept = items.filter((i) => !remove.has(i.id));
     if (kept.length === 0) throw new Error("LAST_ITEM");
     if (kept.length !== items.length) {
-      await tx.delete(orderItems).where(and(eq(orderItems.orderId, number), inArray(orderItems.id, [...remove])));
+      await tx
+        .delete(orderItems)
+        .where(and(eq(orderItems.orderId, number), inArray(orderItems.id, [...remove])));
       itemsChanged = true;
     }
 
     const shippingCents = patch.shippingCents !== undefined ? patch.shippingCents : o.shippingCents;
-    if (shippingCents !== null && (!Number.isInteger(shippingCents) || shippingCents < 0)) throw new Error("INVALID_SHIPPING");
+    if (shippingCents !== null && (!Number.isInteger(shippingCents) || shippingCents < 0))
+      throw new Error("INVALID_SHIPPING");
     const subtotalCents = kept.reduce((a, i) => a + i.lineTotalCents, 0);
     const totalCents = subtotalCents + (shippingCents ?? 0);
     await tx
@@ -164,11 +213,26 @@ export async function updateOrder(db: Db, number: number, patch: OrderPatch, adm
 
     const events: (typeof orderEvents.$inferInsert)[] = [];
     if (itemsChanged) {
-      const after = kept.map((i) => ({ id: i.id, name: i.productName, size: i.sizeLabel, qty: i.qty }));
-      events.push({ orderId: number, type: "items", data: { before, after, totalBefore: o.totalCents, totalAfter: totalCents }, adminUserId: adminId });
+      const after = kept.map((i) => ({
+        id: i.id,
+        name: i.productName,
+        size: i.sizeLabel,
+        qty: i.qty,
+      }));
+      events.push({
+        orderId: number,
+        type: "items",
+        data: { before, after, totalBefore: o.totalCents, totalAfter: totalCents },
+        adminUserId: adminId,
+      });
     }
     if (patch.shippingCents !== undefined && patch.shippingCents !== o.shippingCents) {
-      events.push({ orderId: number, type: "shipping", data: { before: o.shippingCents, after: shippingCents }, adminUserId: adminId });
+      events.push({
+        orderId: number,
+        type: "shipping",
+        data: { before: o.shippingCents, after: shippingCents },
+        adminUserId: adminId,
+      });
     }
     if (patch.internalNote !== undefined && (patch.internalNote || null) !== o.internalNote) {
       events.push({ orderId: number, type: "note", data: {}, adminUserId: adminId });

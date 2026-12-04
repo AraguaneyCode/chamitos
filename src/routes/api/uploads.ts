@@ -22,7 +22,8 @@ export const Route = createFileRoute("/api/uploads")({
           contentType,
         );
         if (!ok) return new Response("Forbidden", { status: 403 });
-        if (!(contentType in ALLOWED_UPLOAD_TYPES)) return new Response("Unsupported type", { status: 415 });
+        if (!(contentType in ALLOWED_UPLOAD_TYPES))
+          return new Response("Unsupported type", { status: 415 });
         const body = new Uint8Array(await request.arrayBuffer());
         if (body.byteLength > MAX_UPLOAD_BYTES) return new Response("Too large", { status: 413 });
         await getStorage().put(key, body, contentType);

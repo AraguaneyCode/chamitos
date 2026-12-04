@@ -1,7 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 
-import { checkoutSchema, requiredFieldsFor, type CheckoutField, type CheckoutInput } from "@/shared/checkout";
+import {
+  checkoutSchema,
+  requiredFieldsFor,
+  type CheckoutField,
+  type CheckoutInput,
+} from "@/shared/checkout";
 import type { CreateOrderResult, LineProblem, OrderSummaryPublic } from "@/shared/types";
 import { buildOrderMessage, waLink } from "@/shared/whatsapp";
 import type { Db } from "../db/client.server";
@@ -14,12 +19,25 @@ export const ORDER_RATE_LIMIT = { limit: 10, windowSec: 3600 };
 
 export type { CreateOrderResult, LineProblem };
 
-const CHECKOUT_FIELDS: CheckoutField[] = ["state", "city", "address", "reference", "idNumber", "agencyOffice"];
+const CHECKOUT_FIELDS: CheckoutField[] = [
+  "state",
+  "city",
+  "address",
+  "reference",
+  "idNumber",
+  "agencyOffice",
+];
 
 /** Validates, re-prices from the DB, saves the order and returns the WhatsApp hand-off link. */
-export async function createOrder(db: Db, raw: CheckoutInput, ip: string): Promise<CreateOrderResult> {
+export async function createOrder(
+  db: Db,
+  raw: CheckoutInput,
+  ip: string,
+): Promise<CreateOrderResult> {
   if (raw.website) return { ok: false, code: "INVALID" };
-  if (!(await hitRateLimit(db, `order:${ip}`, ORDER_RATE_LIMIT.limit, ORDER_RATE_LIMIT.windowSec))) {
+  if (
+    !(await hitRateLimit(db, `order:${ip}`, ORDER_RATE_LIMIT.limit, ORDER_RATE_LIMIT.windowSec))
+  ) {
     return { ok: false, code: "RATE_LIMITED" };
   }
 
@@ -38,7 +56,9 @@ export async function createOrder(db: Db, raw: CheckoutInput, ip: string): Promi
   const [delivery] = await db
     .select()
     .from(t.deliveryMethods)
-    .where(and(eq(t.deliveryMethods.id, input.deliveryMethodId), eq(t.deliveryMethods.active, true)));
+    .where(
+      and(eq(t.deliveryMethods.id, input.deliveryMethodId), eq(t.deliveryMethods.active, true)),
+    );
   const [payment] = await db
     .select()
     .from(t.paymentMethods)
@@ -48,7 +68,14 @@ export async function createOrder(db: Db, raw: CheckoutInput, ip: string): Promi
   const missing = requiredFieldsFor(delivery).filter((f) => !input[f]);
   if (missing.length) return { ok: false, code: "INVALID", fields: missing };
 
-  const catalog = new Map((await getCartProducts(db, input.lines.map((l) => l.productId))).map((p) => [p.id, p]));
+  const catalog = new Map(
+    (
+      await getCartProducts(
+        db,
+        input.lines.map((l) => l.productId),
+      )
+    ).map((p) => [p.id, p]),
+  );
   const problems: LineProblem[] = [];
   const items = input.lines.flatMap((l) => {
     const p = catalog.get(l.productId);
@@ -61,7 +88,16 @@ export async function createOrder(db: Db, raw: CheckoutInput, ip: string): Promi
       problems.push({ productId: l.productId, size: l.size, reason: "sold_out" });
       return [];
     }
-    return [{ productId: p.id, name: p.name, size: l.size, qty: l.qty, unitPriceCents: p.priceCents, lineTotalCents: p.priceCents * l.qty }];
+    return [
+      {
+        productId: p.id,
+        name: p.name,
+        size: l.size,
+        qty: l.qty,
+        unitPriceCents: p.priceCents,
+        lineTotalCents: p.priceCents * l.qty,
+      },
+    ];
   });
   if (problems.length) return { ok: false, code: "LINES_CHANGED", lines: problems };
 
@@ -144,13 +180,24 @@ export async function createOrder(db: Db, raw: CheckoutInput, ip: string): Promi
 /** Confirmation-page view of an order. Deliberately carries no customer personal data. */
 export async function getOrderByToken(db: Db, token: string): Promise<OrderSummaryPublic | null> {
   if (!/^[0-9a-f]{32}$/.test(token)) return null;
-  const o = await db.query.orders.findFirst({ where: eq(t.orders.publicToken, token), with: { items: true } });
+  const o = await db.query.orders.findFirst({
+    where: eq(t.orders.publicToken, token),
+    with: { items: true },
+  });
   if (!o) return null;
-  const [payment] = await db.select().from(t.paymentMethods).where(eq(t.paymentMethods.id, o.paymentMethodId));
+  const [payment] = await db
+    .select()
+    .from(t.paymentMethods)
+    .where(eq(t.paymentMethods.id, o.paymentMethodId));
   return {
     number: o.id,
     createdAt: o.createdAt.toISOString(),
-    items: o.items.map((i) => ({ name: i.productName, size: i.sizeLabel, qty: i.qty, lineTotalCents: i.lineTotalCents })),
+    items: o.items.map((i) => ({
+      name: i.productName,
+      size: i.sizeLabel,
+      qty: i.qty,
+      lineTotalCents: i.lineTotalCents,
+    })),
     subtotalCents: o.subtotalCents,
     shippingCents: o.shippingCents,
     totalCents: o.totalCents,

@@ -24,14 +24,25 @@ export function createSpacesStorage(cfg: SpacesConfig): StorageDriver {
   return {
     async presignPut(key, contentType) {
       assertValidKey(key);
-      const cmd = new PutObjectCommand({ Bucket: cfg.bucket, Key: key, ContentType: contentType, ACL: "public-read" });
+      const cmd = new PutObjectCommand({
+        Bucket: cfg.bucket,
+        Key: key,
+        ContentType: contentType,
+        ACL: "public-read",
+      });
       const uploadUrl = await getSignedUrl(client, cmd, { expiresIn: 600 });
       return { uploadUrl, publicUrl: publicUrl(key) };
     },
     async put(key, body, contentType) {
       assertValidKey(key);
       await client.send(
-        new PutObjectCommand({ Bucket: cfg.bucket, Key: key, Body: body, ContentType: contentType, ACL: "public-read" }),
+        new PutObjectCommand({
+          Bucket: cfg.bucket,
+          Key: key,
+          Body: body,
+          ContentType: contentType,
+          ACL: "public-read",
+        }),
       );
       return publicUrl(key);
     },

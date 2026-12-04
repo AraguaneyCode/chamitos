@@ -82,7 +82,9 @@ describe("archive", () => {
     await setArchived(db, p!.id, true);
     expect((await listPublicProducts(db, {})).some((x) => x.id === p!.id)).toBe(false);
     expect((await listAdminProducts(db, {})).some((x) => x.id === p!.id)).toBe(false);
-    expect((await listAdminProducts(db, { includeArchived: true })).some((x) => x.id === p!.id)).toBe(true);
+    expect(
+      (await listAdminProducts(db, { includeArchived: true })).some((x) => x.id === p!.id),
+    ).toBe(true);
     expect((await getOrder(db, n))!.items[0]!.name).toBe("Suéter de punto menta");
   });
 });
@@ -105,7 +107,12 @@ describe("taxons", () => {
   });
 
   it("creates, lists with counts, deletes an empty category", async () => {
-    const c = await saveCategory(db, { name: "Pijamas", active: true, imageUrl: null, imageKey: null });
+    const c = await saveCategory(db, {
+      name: "Pijamas",
+      active: true,
+      imageUrl: null,
+      imageKey: null,
+    });
     expect(c.slug).toBe("pijamas");
     const list = await listTaxonsAdmin(db, "categories");
     expect(list.find((x) => x.id === c.id)?.productCount).toBe(0);

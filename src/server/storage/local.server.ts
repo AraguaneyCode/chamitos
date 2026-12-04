@@ -10,7 +10,13 @@ function sign(secret: string, key: string, exp: string, contentType: string): st
   return createHmac("sha256", secret).update(`${key}|${exp}|${contentType}`).digest("hex");
 }
 
-export function verifyLocalUpload(secret: string, key: string, exp: string, sig: string, contentType: string): boolean {
+export function verifyLocalUpload(
+  secret: string,
+  key: string,
+  exp: string,
+  sig: string,
+  contentType: string,
+): boolean {
   try {
     assertValidKey(key);
   } catch {
@@ -23,7 +29,10 @@ export function verifyLocalUpload(secret: string, key: string, exp: string, sig:
 }
 
 /** Development driver: files under `root`, served by the app at /files/*. */
-export function createLocalStorage(root: string, secret: string): StorageDriver & { filePath(key: string): string } {
+export function createLocalStorage(
+  root: string,
+  secret: string,
+): StorageDriver & { filePath(key: string): string } {
   const filePath = (key: string) => {
     assertValidKey(key);
     return path.join(root, key);

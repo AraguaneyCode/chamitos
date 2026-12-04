@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { TextAreaField } from "@/components/admin/fields";
-import { buttonPlain, FormRow, GroupedSection, inputClass, PageHeader } from "@/components/admin/Grouped";
+import {
+  buttonPlain,
+  FormRow,
+  GroupedSection,
+  inputClass,
+  PageHeader,
+} from "@/components/admin/Grouped";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { useSettingsEditor } from "@/components/admin/useSettingsEditor";
 import { normalizeVePhone } from "@/shared/phone";
@@ -42,9 +48,23 @@ function WhatsAppSettings() {
       <PageHeader title="WhatsApp" subtitle="A este número llegan los pedidos de la tienda." />
       <GroupedSection
         title="Número de pedidos"
-        footer={normalized === null ? undefined : normalized ? "Los clientes abrirán este chat al enviar su pedido." : "Sin número, la tienda no puede recibir pedidos."}
+        footer={
+          normalized === null
+            ? undefined
+            : normalized
+              ? "Los clientes abrirán este chat al enviar su pedido."
+              : "Sin número, la tienda no puede recibir pedidos."
+        }
       >
-        <FormRow label="Número" htmlFor="wa" error={normalized === null ? "Escribe un número venezolano, por ejemplo 0414-1234567" : undefined}>
+        <FormRow
+          label="Número"
+          htmlFor="wa"
+          error={
+            normalized === null
+              ? "Escribe un número venezolano, por ejemplo 0414-1234567"
+              : undefined
+          }
+        >
           <div className="flex items-center gap-2">
             <input
               id="wa"
@@ -60,20 +80,34 @@ function WhatsAppSettings() {
               aria-invalid={normalized === null}
               className={inputClass}
             />
-            {normalized && <CheckCircle2 className="h-5 w-5 shrink-0 text-a-green" aria-label="Número válido" />}
+            {normalized && (
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-a-green" aria-label="Número válido" />
+            )}
           </div>
         </FormRow>
         {normalized && (
-          <a href={waLink(normalized, "Prueba desde la tienda ✅")} target="_blank" rel="noreferrer" className={`${buttonPlain} w-full justify-start rounded-none px-4`}>
+          <a
+            href={waLink(normalized, "Prueba desde la tienda ✅")}
+            target="_blank"
+            rel="noreferrer"
+            className={`${buttonPlain} w-full justify-start rounded-none px-4`}
+          >
             <ExternalLink className="h-4 w-4" /> Probar: abrir chat con +{normalized}
           </a>
         )}
       </GroupedSection>
       <GroupedSection title="Mensaje" footer="Texto opcional que va al inicio de cada pedido.">
-        <TextAreaField label="Saludo" rows={2} value={d.orderMessageIntro} onChange={(v) => s.set({ orderMessageIntro: v })} />
+        <TextAreaField
+          label="Saludo"
+          rows={2}
+          value={d.orderMessageIntro}
+          onChange={(v) => s.set({ orderMessageIntro: v })}
+        />
       </GroupedSection>
       <GroupedSection title="Vista previa">
-        <pre className="whitespace-pre-wrap p-4 font-system text-[13px] leading-relaxed text-a-secondary">{sample}</pre>
+        <pre className="whitespace-pre-wrap p-4 font-system text-[13px] leading-relaxed text-a-secondary">
+          {sample}
+        </pre>
       </GroupedSection>
       <SaveBar
         dirty={s.dirty}
@@ -81,7 +115,10 @@ function WhatsAppSettings() {
         onSave={() =>
           normalized === null
             ? toast.error("Revisa el número")
-            : s.save.mutate(undefined, { onSuccess: () => toast.success("WhatsApp actualizado"), onError: () => toast.error("No se pudo guardar") })
+            : s.save.mutate(undefined, {
+                onSuccess: () => toast.success("WhatsApp actualizado"),
+                onError: () => toast.error("No se pudo guardar"),
+              })
         }
         onDiscard={() => {
           s.discard();

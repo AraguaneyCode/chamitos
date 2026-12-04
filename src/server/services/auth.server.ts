@@ -16,7 +16,12 @@ const LOGIN_LIMIT = { limit: 10, windowSec: 15 * 60 };
 const DUMMY_HASH = "$2b$12$C6UzMDM.H6dfI/f/IKcEeO5h0o4H0rGLa6xHtq8hHjJ5xDJHnqKbe";
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
-const toAdmin = (u: typeof adminUsers.$inferSelect): AdminUser => ({ id: u.id, email: u.email, name: u.name, isOwner: u.isOwner });
+const toAdmin = (u: typeof adminUsers.$inferSelect): AdminUser => ({
+  id: u.id,
+  email: u.email,
+  name: u.name,
+  isOwner: u.isOwner,
+});
 
 export async function login(
   db: Db,
@@ -26,7 +31,12 @@ export async function login(
 ): Promise<{ ok: true; token: string } | { ok: false; code: "INVALID" | "RATE_LIMITED" }> {
   const normalized = email.trim().toLowerCase();
   const ipOk = await hitRateLimit(db, `login:ip:${ip}`, LOGIN_LIMIT.limit, LOGIN_LIMIT.windowSec);
-  const emailOk = await hitRateLimit(db, `login:email:${normalized}`, LOGIN_LIMIT.limit, LOGIN_LIMIT.windowSec);
+  const emailOk = await hitRateLimit(
+    db,
+    `login:email:${normalized}`,
+    LOGIN_LIMIT.limit,
+    LOGIN_LIMIT.windowSec,
+  );
   if (!ipOk || !emailOk) return { ok: false, code: "RATE_LIMITED" };
 
   const [user] = await db.select().from(adminUsers).where(eq(adminUsers.email, normalized));
@@ -50,7 +60,9 @@ export async function getSessionUser(db: Db, token: string): Promise<AdminUser |
     .select({ session: adminSessions, user: adminUsers })
     .from(adminSessions)
     .innerJoin(adminUsers, eq(adminUsers.id, adminSessions.adminUserId))
-    .where(and(eq(adminSessions.tokenHash, hashToken(token)), gt(adminSessions.expiresAt, new Date())));
+    .where(
+      and(eq(adminSessions.tokenHash, hashToken(token)), gt(adminSessions.expiresAt, new Date())),
+    );
   if (!row || !row.user.active) return null;
   if (row.session.expiresAt.getTime() < Date.now() + (SESSION_DAYS - 1) * DAY) {
     await db
@@ -65,10 +77,18 @@ export async function logout(db: Db, token: string): Promise<void> {
   await db.delete(adminSessions).where(eq(adminSessions.tokenHash, hashToken(token)));
 }
 
-export async function changePassword(db: Db, userId: number, current: string, next: string): Promise<boolean> {
+export async function changePassword(
+  db: Db,
+  userId: number,
+  current: string,
+  next: string,
+): Promise<boolean> {
   if (next.length < 10) return false;
   const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, userId));
   if (!user || !(await bcrypt.compare(current, user.passwordHash))) return false;
-  await db.update(adminUsers).set({ passwordHash: await hashPassword(next) }).where(eq(adminUsers.id, userId));
+  await db
+    .update(adminUsers)
+    .set({ passwordHash: await hashPassword(next) })
+    .where(eq(adminUsers.id, userId));
   return true;
 }

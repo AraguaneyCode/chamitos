@@ -26,7 +26,11 @@ export default defineConfig({
           environment: "node",
           globals: true,
           setupFiles: ["./src/server/test/setup.ts"],
-          include: ["src/server/**/*.test.ts", "src/shared/**/*.test.ts", "src/components/**/*.test.ts"],
+          include: [
+            "src/server/**/*.test.ts",
+            "src/shared/**/*.test.ts",
+            "src/components/**/*.test.ts",
+          ],
           fileParallelism: false,
           testTimeout: 20_000,
           hookTimeout: 60_000,

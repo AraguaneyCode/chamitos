@@ -18,7 +18,11 @@ export const productsQuery = (f: ProductFiltersInput) =>
 export const productQuery = (slug: string) =>
   queryOptions({ queryKey: qk.product(slug), queryFn: () => fetchProduct({ data: { slug } }) });
 export const cartProductsQuery = (ids: number[]) =>
-  queryOptions({ queryKey: qk.cart(ids), queryFn: () => fetchCartProducts({ data: { ids } }), staleTime: 0 });
+  queryOptions({
+    queryKey: qk.cart(ids),
+    queryFn: () => fetchCartProducts({ data: { ids } }),
+    staleTime: 0,
+  });
 export const orderQuery = (token: string) =>
   queryOptions({ queryKey: qk.order(token), queryFn: () => fetchOrder({ data: { token } }) });
 export const pageQuery = (slug: string) =>
@@ -30,7 +34,11 @@ export function useSiteShell(): SiteShell {
 }
 
 /** Standard <head> meta for a public page. */
-export function pageMeta(title: string, description: string, type: "website" | "product" = "website") {
+export function pageMeta(
+  title: string,
+  description: string,
+  type: "website" | "product" = "website",
+) {
   return [
     { title },
     { name: "description", content: description },

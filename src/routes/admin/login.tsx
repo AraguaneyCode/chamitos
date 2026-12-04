@@ -34,7 +34,11 @@ function Login() {
         await router.navigate({ href: safeNext(next), replace: true });
         return;
       }
-      setError(r.code === "RATE_LIMITED" ? "Demasiados intentos. Espera unos minutos e intenta de nuevo." : "Correo o contraseña incorrectos.");
+      setError(
+        r.code === "RATE_LIMITED"
+          ? "Demasiados intentos. Espera unos minutos e intenta de nuevo."
+          : "Correo o contraseña incorrectos.",
+      );
     } catch {
       setError("No pudimos conectar. Revisa tu conexión.");
     } finally {
@@ -46,7 +50,9 @@ function Login() {
     <main className="grid min-h-dvh place-items-center px-4">
       <form method="post" onSubmit={onSubmit} className="w-full max-w-sm">
         <h1 className="mb-1 text-center text-[28px] font-bold tracking-tight">Administración</h1>
-        <p className="mb-8 text-center text-[15px] text-a-secondary">Inicia sesión para gestionar tu tienda.</p>
+        <p className="mb-8 text-center text-[15px] text-a-secondary">
+          Inicia sesión para gestionar tu tienda.
+        </p>
         <div className="overflow-hidden rounded-xl bg-a-grouped">
           <label className="flex min-h-11 items-center gap-3 px-4">
             <span className="w-24 shrink-0 text-[15px]">Correo</span>

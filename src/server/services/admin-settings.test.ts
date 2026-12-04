@@ -13,7 +13,9 @@ beforeEach(async () => {
 
 describe("settings", () => {
   it('rejects whatsapp "04141234567" (must be normalized first)', async () => {
-    await expect(saveSettings(db, { ...(await getSettings(db)), whatsappNumber: "04141234567" })).rejects.toThrow();
+    await expect(
+      saveSettings(db, { ...(await getSettings(db)), whatsappNumber: "04141234567" }),
+    ).rejects.toThrow();
   });
   it('accepts "584141234567" and empty', async () => {
     await saveSettings(db, { ...(await getSettings(db)), whatsappNumber: "584241112233" });
@@ -22,8 +24,14 @@ describe("settings", () => {
     expect((await getPublicSettings(db)).whatsappNumber).toBe("");
   });
   it("validates social URLs", async () => {
-    await expect(saveSettings(db, { ...(await getSettings(db)), instagramUrl: "instagram.com/x" })).rejects.toThrow();
-    await saveSettings(db, { ...(await getSettings(db)), instagramUrl: "https://instagram.com/kidloo", storeName: "Kidloo VE" });
+    await expect(
+      saveSettings(db, { ...(await getSettings(db)), instagramUrl: "instagram.com/x" }),
+    ).rejects.toThrow();
+    await saveSettings(db, {
+      ...(await getSettings(db)),
+      instagramUrl: "https://instagram.com/kidloo",
+      storeName: "Kidloo VE",
+    });
     expect((await getPublicSettings(db)).storeName).toBe("Kidloo VE");
   });
 });

@@ -2,7 +2,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Db } from "../db/client.server";
 import { seededDb } from "../test/store";
-import { deletePage, deleteReview, getContent, listPages, listReviews, reorderReviews, savePage, saveContent, saveReview } from "./admin-content.server";
+import {
+  deletePage,
+  deleteReview,
+  getContent,
+  listPages,
+  listReviews,
+  reorderReviews,
+  savePage,
+  saveContent,
+  saveReview,
+} from "./admin-content.server";
 import { getSiteShell } from "./catalog.server";
 
 let db: Db;
@@ -29,9 +39,27 @@ describe("pages", () => {
     expect((await listPages(db)).map((p) => p.slug)).not.toContain("envios");
   });
   it("page slug unique; new page gets slug from title", async () => {
-    const p = await savePage(db, { title: "Guía de tallas", body: "x", visible: true, imageUrl: null, seoTitle: null, seoDescription: null });
+    const p = await savePage(db, {
+      title: "Guía de tallas",
+      body: "x",
+      visible: true,
+      imageUrl: null,
+      seoTitle: null,
+      seoDescription: null,
+    });
     expect(p.slug).toBe("guia-de-tallas-2");
-    await expect(savePage(db, { id: p.id, slug: "envios", title: "X", body: "", visible: true, imageUrl: null, seoTitle: null, seoDescription: null })).rejects.toThrow("SLUG_TAKEN");
+    await expect(
+      savePage(db, {
+        id: p.id,
+        slug: "envios",
+        title: "X",
+        body: "",
+        visible: true,
+        imageUrl: null,
+        seoTitle: null,
+        seoDescription: null,
+      }),
+    ).rejects.toThrow("SLUG_TAKEN");
   });
   it("the nosotros slug cannot be changed", async () => {
     const about = (await listPages(db)).find((p) => p.slug === "nosotros")!;
@@ -42,7 +70,12 @@ describe("pages", () => {
 
 describe("reviews", () => {
   it("creates, reorders, hides and deletes", async () => {
-    const r = await saveReview(db, { quote: "¡Me encantó!", author: "Ana", role: "", active: true });
+    const r = await saveReview(db, {
+      quote: "¡Me encantó!",
+      author: "Ana",
+      role: "",
+      active: true,
+    });
     let list = await listReviews(db);
     expect(list.at(-1)!.id).toBe(r.id);
     await reorderReviews(db, list.map((x) => x.id).reverse());

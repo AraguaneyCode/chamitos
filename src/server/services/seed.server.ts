@@ -33,7 +33,9 @@ export async function seed(db: Db, storage: StorageDriver, imagesDir: string): P
   }
 
   await db.transaction(async (tx) => {
-    await tx.insert(t.settings).values({ id: 1, storeName: "Kidloo", contactEmail: "hola@kidloo.shop" });
+    await tx
+      .insert(t.settings)
+      .values({ id: 1, storeName: "Kidloo", contactEmail: "hola@kidloo.shop" });
 
     const content: ContentMap = structuredClone(defaultContent);
     content["home.hero"].image = img.hero;
@@ -43,14 +45,23 @@ export async function seed(db: Db, storage: StorageDriver, imagesDir: string): P
 
     const catIds = new Map<string, number>();
     for (const [i, c] of seedCategories.entries()) {
-      const [row] = await tx.insert(t.categories).values({ ...c, sortOrder: i }).$returningId();
+      const [row] = await tx
+        .insert(t.categories)
+        .values({ ...c, sortOrder: i })
+        .$returningId();
       catIds.set(c.slug, row!.id);
     }
     const ages = new Map<string, { id: number; sizes: string[] }>();
     for (const [i, a] of seedAgeGroups.entries()) {
       const [row] = await tx
         .insert(t.ageGroups)
-        .values({ name: a.name, slug: a.slug, imageUrl: img[a.image].url, imageKey: img[a.image].key, sortOrder: i })
+        .values({
+          name: a.name,
+          slug: a.slug,
+          imageUrl: img[a.image].url,
+          imageKey: img[a.image].key,
+          sortOrder: i,
+        })
         .$returningId();
       ages.set(a.slug, { id: row!.id, sizes: a.sizes });
     }
@@ -72,16 +83,32 @@ export async function seed(db: Db, storage: StorageDriver, imagesDir: string): P
           sortOrder: i,
         })
         .$returningId();
-      await tx.insert(t.productImages).values({ productId: row!.id, url: img[p.image].url, storageKey: img[p.image].key, alt: p.name });
-      await tx.insert(t.productSizes).values(age.sizes.map((label, j) => ({ productId: row!.id, label, sortOrder: j })));
+      await tx.insert(t.productImages).values({
+        productId: row!.id,
+        url: img[p.image].url,
+        storageKey: img[p.image].key,
+        alt: p.name,
+      });
+      await tx
+        .insert(t.productSizes)
+        .values(age.sizes.map((label, j) => ({ productId: row!.id, label, sortOrder: j })));
     }
 
     await tx.insert(t.reviews).values(seedReviews.map((r, i) => ({ ...r, sortOrder: i })));
     await tx.insert(t.pages).values(
-      seedPages.map((p) => ({ slug: p.slug, title: p.title, body: p.body, imageUrl: p.image ? img[p.image].url : null })),
+      seedPages.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        body: p.body,
+        imageUrl: p.image ? img[p.image].url : null,
+      })),
     );
-    await tx.insert(t.deliveryMethods).values(seedDeliveryMethods.map((m, i) => ({ ...m, sortOrder: i })));
-    await tx.insert(t.paymentMethods).values(seedPaymentMethods.map((m, i) => ({ ...m, sortOrder: i })));
+    await tx
+      .insert(t.deliveryMethods)
+      .values(seedDeliveryMethods.map((m, i) => ({ ...m, sortOrder: i })));
+    await tx
+      .insert(t.paymentMethods)
+      .values(seedPaymentMethods.map((m, i) => ({ ...m, sortOrder: i })));
   });
 }
 
@@ -90,12 +117,20 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 /** Creates the owner account, or resets its name/password if the email already exists. */
-export async function createOrResetOwner(db: Db, email: string, name: string, password: string): Promise<void> {
+export async function createOrResetOwner(
+  db: Db,
+  email: string,
+  name: string,
+  password: string,
+): Promise<void> {
   const normalized = email.trim().toLowerCase();
   const passwordHash = await hashPassword(password);
   const [existing] = await db.select().from(t.adminUsers).where(eq(t.adminUsers.email, normalized));
   if (existing) {
-    await db.update(t.adminUsers).set({ name, passwordHash, active: true }).where(eq(t.adminUsers.id, existing.id));
+    await db
+      .update(t.adminUsers)
+      .set({ name, passwordHash, active: true })
+      .where(eq(t.adminUsers.id, existing.id));
     await db.delete(t.adminSessions).where(eq(t.adminSessions.adminUserId, existing.id));
   } else {
     await db.insert(t.adminUsers).values({ email: normalized, name, passwordHash, isOwner: true });

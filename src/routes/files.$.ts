@@ -20,7 +20,10 @@ export const Route = createFileRoute("/files/$")({
           const body = await readFile(`${LOCAL_UPLOAD_DIR}/${key}`);
           const ext = key.split(".").pop() ?? "";
           return new Response(body, {
-            headers: { "content-type": TYPES[ext] ?? "application/octet-stream", "cache-control": "public, max-age=3600" },
+            headers: {
+              "content-type": TYPES[ext] ?? "application/octet-stream",
+              "cache-control": "public, max-age=3600",
+            },
           });
         } catch {
           return new Response("Not found", { status: 404 });

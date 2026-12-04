@@ -8,7 +8,12 @@ export function Field({
   hint,
   className = "",
   ...input
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; name: string; error?: string | undefined; hint?: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  name: string;
+  error?: string | undefined;
+  hint?: string;
+}) {
   const id = `f-${name}`;
   return (
     <label htmlFor={id} className={`block ${className}`}>

@@ -39,7 +39,10 @@ describe("cart", () => {
     localStorage.setItem(CART_KEY, "{not json");
     const { result } = renderHook(() => useCart(), { wrapper });
     expect(result.current.lines).toEqual([]);
-    localStorage.setItem(CART_KEY, JSON.stringify([{ productId: "x" }, { productId: 4, size: "M", qty: 2 }]));
+    localStorage.setItem(
+      CART_KEY,
+      JSON.stringify([{ productId: "x" }, { productId: 4, size: "M", qty: 2 }]),
+    );
     const { result: r2 } = renderHook(() => useCart(), { wrapper });
     expect(r2.current.lines).toEqual([{ productId: 4, size: "M", qty: 2 }]);
   });

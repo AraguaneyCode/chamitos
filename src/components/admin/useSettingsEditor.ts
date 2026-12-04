@@ -14,7 +14,8 @@ export function useSettingsEditor() {
   useEffect(() => setDraft(data ?? null), [data]);
   const parsed = draft ? settingsInputSchema.safeParse(draft) : null;
   const errors = new Map<string, string>();
-  if (parsed && !parsed.success) for (const i of parsed.error.issues) errors.set(String(i.path[0]), i.message);
+  if (parsed && !parsed.success)
+    for (const i of parsed.error.issues) errors.set(String(i.path[0]), i.message);
   const save = useMutation({
     mutationFn: () => saveSettingsFn({ data: draft! }),
     onSuccess: (s) => {

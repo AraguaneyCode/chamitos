@@ -1,4 +1,10 @@
-import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -21,9 +27,18 @@ const base: PublicProduct = {
 };
 
 async function renderCard(p: PublicProduct) {
-  const root = createRootRoute({ component: () => <CartProvider><ProductCard p={p} /></CartProvider> });
+  const root = createRootRoute({
+    component: () => (
+      <CartProvider>
+        <ProductCard p={p} />
+      </CartProvider>
+    ),
+  });
   const slug = createRoute({ getParentRoute: () => root, path: "/productos/$slug" });
-  const router = createRouter({ routeTree: root.addChildren([slug]), history: createMemoryHistory({ initialEntries: ["/"] }) });
+  const router = createRouter({
+    routeTree: root.addChildren([slug]),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
   render(<RouterProvider router={router} />);
   await screen.findByText(p.name);
 }

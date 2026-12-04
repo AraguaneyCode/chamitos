@@ -13,7 +13,8 @@ export function getStorage(): StorageDriver {
   if (driver) return driver;
   const e = env();
   if (e.STORAGE_DRIVER === "local") {
-    if (process.env["VERCEL"]) throw new Error("STORAGE_DRIVER=local cannot run on Vercel (read-only filesystem)");
+    if (process.env["VERCEL"])
+      throw new Error("STORAGE_DRIVER=local cannot run on Vercel (read-only filesystem)");
     driver = createLocalStorage(LOCAL_UPLOAD_DIR, e.SESSION_SECRET);
   } else {
     driver = createSpacesStorage({

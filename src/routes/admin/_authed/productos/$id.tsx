@@ -5,11 +5,26 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { buttonDestructive, buttonPlain, EmptyState, FormRow, GroupedSection, inputClass, PageHeader, textareaClass, Toggle } from "@/components/admin/Grouped";
+import {
+  buttonDestructive,
+  buttonPlain,
+  EmptyState,
+  FormRow,
+  GroupedSection,
+  inputClass,
+  PageHeader,
+  textareaClass,
+  Toggle,
+} from "@/components/admin/Grouped";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { SaveBar } from "@/components/admin/SaveBar";
 import { SortableList } from "@/components/admin/SortableList";
-import { getProductFn, listTaxonsFn, saveProductFn, setArchivedFn } from "@/server/fns/admin-catalog";
+import {
+  getProductFn,
+  listTaxonsFn,
+  saveProductFn,
+  setArchivedFn,
+} from "@/server/fns/admin-catalog";
 import { centsToInput, parseMoneyInput } from "@/shared/money";
 import { productInputSchema } from "@/shared/product";
 import type { AdminProduct } from "@/shared/types";
@@ -44,14 +59,19 @@ const toForm = (p: AdminProduct | null): Form => ({
   isActive: p?.isActive ?? true,
   isFeatured: p?.isFeatured ?? false,
   isNew: p?.isNew ?? true,
-  images: p?.images.map((i) => ({ url: i.url, ...(i.key ? { key: i.key } : {}), alt: i.alt })) ?? [],
+  images:
+    p?.images.map((i) => ({ url: i.url, ...(i.key ? { key: i.key } : {}), alt: i.alt })) ?? [],
   sizes: p?.sizes ?? [],
 });
 
 function ProductEditorPage() {
   const { id } = Route.useParams();
   const isNew = id === "nuevo";
-  const { data, isPending } = useQuery({ queryKey: ["admin", "product", id], queryFn: () => getProductFn({ data: { id: Number(id) } }), enabled: !isNew });
+  const { data, isPending } = useQuery({
+    queryKey: ["admin", "product", id],
+    queryFn: () => getProductFn({ data: { id: Number(id) } }),
+    enabled: !isNew,
+  });
   if (!isNew && isPending) return <div className="h-96 animate-pulse rounded-xl bg-a-grouped" />;
   if (!isNew && !data) return <EmptyState title="Producto no encontrado" />;
   return <ProductEditor key={id} product={isNew ? null : data!} />;
@@ -65,8 +85,14 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
   const [newSize, setNewSize] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const cats = useQuery({ queryKey: ["admin", "taxons", "categories"], queryFn: () => listTaxonsFn({ data: { kind: "categories" } }) });
-  const ages = useQuery({ queryKey: ["admin", "taxons", "ageGroups"], queryFn: () => listTaxonsFn({ data: { kind: "ageGroups" } }) });
+  const cats = useQuery({
+    queryKey: ["admin", "taxons", "categories"],
+    queryFn: () => listTaxonsFn({ data: { kind: "categories" } }),
+  });
+  const ages = useQuery({
+    queryKey: ["admin", "taxons", "ageGroups"],
+    queryFn: () => listTaxonsFn({ data: { kind: "ageGroups" } }),
+  });
 
   const priceCents = parseMoneyInput(form.price);
   const compareAtCents = parseMoneyInput(form.compareAt);
@@ -87,10 +113,21 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
   };
   const parsed = productInputSchema.safeParse(payload);
   const errors = new Map<string, string>();
-  if (!parsed.success) for (const i of parsed.error.issues) errors.set(String(i.path[0]), i.message);
-  if (priceCents === undefined) errors.set("priceCents", "Escribe un precio válido, por ejemplo 36,00");
-  if (compareAtCents === undefined) errors.set("compareAtCents", "Escribe un precio válido o déjalo vacío");
-  const err = (k: string) => (showErrors || (k !== "name" && k !== "sizes" && k !== "categoryId" && k !== "ageGroupId" && k !== "priceCents") ? errors.get(k) : undefined);
+  if (!parsed.success)
+    for (const i of parsed.error.issues) errors.set(String(i.path[0]), i.message);
+  if (priceCents === undefined)
+    errors.set("priceCents", "Escribe un precio válido, por ejemplo 36,00");
+  if (compareAtCents === undefined)
+    errors.set("compareAtCents", "Escribe un precio válido o déjalo vacío");
+  const err = (k: string) =>
+    showErrors ||
+    (k !== "name" &&
+      k !== "sizes" &&
+      k !== "categoryId" &&
+      k !== "ageGroupId" &&
+      k !== "priceCents")
+      ? errors.get(k)
+      : undefined;
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
 
   const save = useMutation({
@@ -100,7 +137,8 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
       void qc.invalidateQueries({ queryKey: ["admin", "products"] });
       void qc.invalidateQueries({ queryKey: ["admin", "taxons"] });
       toast.success(product ? "Producto guardado" : "Producto creado");
-      if (!product) await navigate({ to: "/admin/productos/$id", params: { id: String(p.id) }, replace: true });
+      if (!product)
+        await navigate({ to: "/admin/productos/$id", params: { id: String(p.id) }, replace: true });
     },
     onError: () => toast.error("No se pudo guardar el producto"),
   });
@@ -140,7 +178,12 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
           product &&
           !product.archivedAt &&
           product.isActive && (
-            <a href={`/productos/${product.slug}`} target="_blank" rel="noreferrer" className={buttonPlain}>
+            <a
+              href={`/productos/${product.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonPlain}
+            >
               <ExternalLink className="h-4 w-4" /> Ver en la tienda
             </a>
           )
@@ -149,32 +192,84 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
 
       <GroupedSection title="Información">
         <FormRow label="Nombre" htmlFor="name" error={err("name")}>
-          <input id="name" value={form.name} onChange={(e) => set("name", e.target.value)} className={inputClass} placeholder="Suéter de punto menta" aria-invalid={!!err("name")} />
+          <input
+            id="name"
+            value={form.name}
+            onChange={(e) => set("name", e.target.value)}
+            className={inputClass}
+            placeholder="Suéter de punto menta"
+            aria-invalid={!!err("name")}
+          />
         </FormRow>
         <FormRow label="Descripción" htmlFor="desc" stacked>
-          <textarea id="desc" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} className={textareaClass} />
+          <textarea
+            id="desc"
+            rows={4}
+            value={form.description}
+            onChange={(e) => set("description", e.target.value)}
+            className={textareaClass}
+          />
         </FormRow>
         {product && (
           <FormRow label="Dirección web" htmlFor="slug" hint={`/productos/${form.slug || "…"}`}>
-            <input id="slug" value={form.slug} onChange={(e) => set("slug", e.target.value)} className={inputClass} />
+            <input
+              id="slug"
+              value={form.slug}
+              onChange={(e) => set("slug", e.target.value)}
+              className={inputClass}
+            />
           </FormRow>
         )}
       </GroupedSection>
 
-      <GroupedSection title="Precio" footer="El precio anterior se muestra tachado y marca el producto como oferta.">
+      <GroupedSection
+        title="Precio"
+        footer="El precio anterior se muestra tachado y marca el producto como oferta."
+      >
         <FormRow label="Precio (USD)" htmlFor="price" error={err("priceCents")}>
-          <input id="price" inputMode="decimal" value={form.price} onChange={(e) => set("price", e.target.value)} placeholder="0,00" className={`${inputClass} tabular-nums`} aria-invalid={!!err("priceCents")} />
+          <input
+            id="price"
+            inputMode="decimal"
+            value={form.price}
+            onChange={(e) => set("price", e.target.value)}
+            placeholder="0,00"
+            className={`${inputClass} tabular-nums`}
+            aria-invalid={!!err("priceCents")}
+          />
         </FormRow>
         <FormRow label="Precio anterior" htmlFor="compare" error={err("compareAtCents")}>
-          <input id="compare" inputMode="decimal" value={form.compareAt} onChange={(e) => set("compareAt", e.target.value)} placeholder="Opcional" className={`${inputClass} tabular-nums`} aria-invalid={!!err("compareAtCents")} />
+          <input
+            id="compare"
+            inputMode="decimal"
+            value={form.compareAt}
+            onChange={(e) => set("compareAt", e.target.value)}
+            placeholder="Opcional"
+            className={`${inputClass} tabular-nums`}
+            aria-invalid={!!err("compareAtCents")}
+          />
         </FormRow>
       </GroupedSection>
 
-      <GroupedSection title="Fotos" footer="La primera foto es la portada. Arrastra para reordenar. Máximo 10.">
-        <ImageUploader folder="products" value={form.images} max={10} withAlt onChange={(v) => set("images", v)} />
+      <GroupedSection
+        title="Fotos"
+        footer="La primera foto es la portada. Arrastra para reordenar. Máximo 10."
+      >
+        <ImageUploader
+          folder="products"
+          value={form.images}
+          max={10}
+          withAlt
+          onChange={(v) => set("images", v)}
+        />
       </GroupedSection>
 
-      <GroupedSection title="Tallas" footer={err("sizes") ?? "Marca una talla como agotada cuando no tengas existencia; el resto se sigue vendiendo."}>
+      <GroupedSection
+        title="Tallas"
+        footer={
+          err("sizes") ??
+          "Marca una talla como agotada cuando no tengas existencia; el resto se sigue vendiendo."
+        }
+      >
         {form.sizes.length > 0 && (
           <SortableList
             items={form.sizes}
@@ -184,8 +279,27 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
               <div className="flex min-h-11 items-center gap-3 pr-2">
                 <span className="flex-1 text-[15px]">{s.label}</span>
                 <span className="text-[13px] text-a-secondary">Agotada</span>
-                <Toggle checked={s.soldOut} onChange={(v) => set("sizes", form.sizes.map((x, j) => (j === i ? { ...x, soldOut: v } : x)))} label={`Talla ${s.label} agotada`} />
-                <button type="button" aria-label={`Quitar talla ${s.label}`} onClick={() => set("sizes", form.sizes.filter((_, j) => j !== i))} className="grid h-11 w-11 place-items-center rounded-full text-a-secondary hover:bg-a-fill">
+                <Toggle
+                  checked={s.soldOut}
+                  onChange={(v) =>
+                    set(
+                      "sizes",
+                      form.sizes.map((x, j) => (j === i ? { ...x, soldOut: v } : x)),
+                    )
+                  }
+                  label={`Talla ${s.label} agotada`}
+                />
+                <button
+                  type="button"
+                  aria-label={`Quitar talla ${s.label}`}
+                  onClick={() =>
+                    set(
+                      "sizes",
+                      form.sizes.filter((_, j) => j !== i),
+                    )
+                  }
+                  className="grid h-11 w-11 place-items-center rounded-full text-a-secondary hover:bg-a-fill"
+                >
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -206,7 +320,12 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
             aria-label="Nueva talla"
             className={inputClass}
           />
-          <button type="button" onClick={addSize} disabled={!newSize.trim()} className={buttonPlain}>
+          <button
+            type="button"
+            onClick={addSize}
+            disabled={!newSize.trim()}
+            className={buttonPlain}
+          >
             <Plus className="h-4 w-4" /> Agregar
           </button>
         </div>
@@ -214,7 +333,12 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
 
       <GroupedSection title="Organización">
         <FormRow label="Categoría" htmlFor="cat" error={err("categoryId")}>
-          <select id="cat" value={form.categoryId} onChange={(e) => set("categoryId", Number(e.target.value))} className="w-full rounded-lg bg-a-fill px-3 py-2 text-base md:text-[15px]">
+          <select
+            id="cat"
+            value={form.categoryId}
+            onChange={(e) => set("categoryId", Number(e.target.value))}
+            className="w-full rounded-lg bg-a-fill px-3 py-2 text-base md:text-[15px]"
+          >
             <option value={0} disabled>
               Elegir…
             </option>
@@ -226,7 +350,12 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
           </select>
         </FormRow>
         <FormRow label="Edad" htmlFor="age" error={err("ageGroupId")}>
-          <select id="age" value={form.ageGroupId} onChange={(e) => set("ageGroupId", Number(e.target.value))} className="w-full rounded-lg bg-a-fill px-3 py-2 text-base md:text-[15px]">
+          <select
+            id="age"
+            value={form.ageGroupId}
+            onChange={(e) => set("ageGroupId", Number(e.target.value))}
+            className="w-full rounded-lg bg-a-fill px-3 py-2 text-base md:text-[15px]"
+          >
             <option value={0} disabled>
               Elegir…
             </option>
@@ -239,12 +368,26 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
         </FormRow>
         <FormRow label="Nuevo" htmlFor="isNew" hint="Aparece en la pestaña «Nuevos».">
           <div className="flex justify-end">
-            <Toggle id="isNew" checked={form.isNew} onChange={(v) => set("isNew", v)} label="Nuevo" />
+            <Toggle
+              id="isNew"
+              checked={form.isNew}
+              onChange={(v) => set("isNew", v)}
+              label="Nuevo"
+            />
           </div>
         </FormRow>
-        <FormRow label="Destacado" htmlFor="isFeatured" hint="Aparece en «Productos destacados» del inicio.">
+        <FormRow
+          label="Destacado"
+          htmlFor="isFeatured"
+          hint="Aparece en «Productos destacados» del inicio."
+        >
           <div className="flex justify-end">
-            <Toggle id="isFeatured" checked={form.isFeatured} onChange={(v) => set("isFeatured", v)} label="Destacado" />
+            <Toggle
+              id="isFeatured"
+              checked={form.isFeatured}
+              onChange={(v) => set("isFeatured", v)}
+              label="Destacado"
+            />
           </div>
         </FormRow>
       </GroupedSection>
@@ -252,7 +395,12 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
       <GroupedSection title="Visibilidad" footer="Los borradores no se muestran en la tienda.">
         <FormRow label="Publicado" htmlFor="isActive">
           <div className="flex justify-end">
-            <Toggle id="isActive" checked={form.isActive} onChange={(v) => set("isActive", v)} label="Publicado" />
+            <Toggle
+              id="isActive"
+              checked={form.isActive}
+              onChange={(v) => set("isActive", v)}
+              label="Publicado"
+            />
           </div>
         </FormRow>
       </GroupedSection>
@@ -276,7 +424,12 @@ function ProductEditor({ product }: { product: AdminProduct | null }) {
           />
         ))}
 
-      <SaveBar dirty={dirty || !product} saving={save.isPending} onSave={onSave} onDiscard={() => (product ? setForm(initial) : void navigate({ to: "/admin/productos" }))} />
+      <SaveBar
+        dirty={dirty || !product}
+        saving={save.isPending}
+        onSave={onSave}
+        onDiscard={() => (product ? setForm(initial) : void navigate({ to: "/admin/productos" }))}
+      />
     </>
   );
 }

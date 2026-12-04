@@ -1,7 +1,14 @@
 import type { DeliveryFlags } from "./checkout";
 import type { ContentMap } from "./content";
 
-export const ORDER_STATUSES = ["nuevo", "confirmado", "pagado", "enviado", "entregado", "cancelado"] as const;
+export const ORDER_STATUSES = [
+  "nuevo",
+  "confirmado",
+  "pagado",
+  "enviado",
+  "entregado",
+  "cancelado",
+] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const SALES_STATUSES: OrderStatus[] = ["pagado", "enviado", "entregado"];
 
@@ -20,7 +27,13 @@ export type PublicSettings = {
   tiktokUrl: string;
 };
 
-export type Taxon = { id: number; name: string; slug: string; imageUrl: string | null; productCount: number };
+export type Taxon = {
+  id: number;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  productCount: number;
+};
 
 export type PublicDeliveryMethod = DeliveryFlags & {
   id: number;
@@ -119,7 +132,15 @@ export type AdminOrderDetail = AdminOrderListItem & {
   subtotalCents: number;
   shippingCents: number | null;
   whatsappText: string;
-  items: { id: number; productId: number | null; name: string; size: string; unitPriceCents: number; qty: number; lineTotalCents: number }[];
+  items: {
+    id: number;
+    productId: number | null;
+    name: string;
+    size: string;
+    unitPriceCents: number;
+    qty: number;
+    lineTotalCents: number;
+  }[];
   events: OrderEventView[];
 };
 

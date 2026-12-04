@@ -7,7 +7,12 @@ import { rateLimits } from "../db/schema";
  * Fixed-window counter stored in MySQL (serverless instances share no memory).
  * Returns true when the call is allowed.
  */
-export async function hitRateLimit(db: Db, key: string, limit: number, windowSec: number): Promise<boolean> {
+export async function hitRateLimit(
+  db: Db,
+  key: string,
+  limit: number,
+  windowSec: number,
+): Promise<boolean> {
   const now = new Date();
   const cutoff = new Date(now.getTime() - windowSec * 1000);
   // `count` is assigned before `window_start`, so both IFs read the old window_start.
@@ -16,6 +21,9 @@ export async function hitRateLimit(db: Db, key: string, limit: number, windowSec
     ON DUPLICATE KEY UPDATE
       count = IF(window_start <= ${cutoff}, 1, count + 1),
       window_start = IF(window_start <= ${cutoff}, ${now}, window_start)`);
-  const [row] = await db.select({ count: rateLimits.count }).from(rateLimits).where(eq(rateLimits.key, key));
+  const [row] = await db
+    .select({ count: rateLimits.count })
+    .from(rateLimits)
+    .where(eq(rateLimits.key, key));
   return (row?.count ?? 0) <= limit;
 }

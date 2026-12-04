@@ -22,27 +22,46 @@ describe("auth", () => {
   it("logs in with right password (case-insensitive email) and resolves the session", async () => {
     const r = await login(db, " Owner@Kidloo.test ", PW, "1.1.1.1");
     if (!r.ok) throw new Error(r.code);
-    expect(await getSessionUser(db, r.token)).toMatchObject({ email: "owner@kidloo.test", name: "Dueña", isOwner: true });
+    expect(await getSessionUser(db, r.token)).toMatchObject({
+      email: "owner@kidloo.test",
+      name: "Dueña",
+      isOwner: true,
+    });
   });
 
   it("wrong password → INVALID", async () => {
-    expect(await login(db, "owner@kidloo.test", "nope-nope-nope", "1.1.1.1")).toEqual({ ok: false, code: "INVALID" });
-    expect(await login(db, "nobody@kidloo.test", PW, "1.1.1.1")).toEqual({ ok: false, code: "INVALID" });
+    expect(await login(db, "owner@kidloo.test", "nope-nope-nope", "1.1.1.1")).toEqual({
+      ok: false,
+      code: "INVALID",
+    });
+    expect(await login(db, "nobody@kidloo.test", PW, "1.1.1.1")).toEqual({
+      ok: false,
+      code: "INVALID",
+    });
   });
 
   it("inactive user → INVALID", async () => {
     await db.update(adminUsers).set({ active: false });
-    expect(await login(db, "owner@kidloo.test", PW, "1.1.1.1")).toEqual({ ok: false, code: "INVALID" });
+    expect(await login(db, "owner@kidloo.test", PW, "1.1.1.1")).toEqual({
+      ok: false,
+      code: "INVALID",
+    });
   });
 
   it("11th attempt in 15 min → RATE_LIMITED, even with the right password", async () => {
     for (let i = 0; i < 10; i++) await login(db, "owner@kidloo.test", "wrong-wrong", "2.2.2.2");
-    expect(await login(db, "owner@kidloo.test", PW, "2.2.2.2")).toEqual({ ok: false, code: "RATE_LIMITED" });
+    expect(await login(db, "owner@kidloo.test", PW, "2.2.2.2")).toEqual({
+      ok: false,
+      code: "RATE_LIMITED",
+    });
   });
 
   it("per-email limit applies across IPs", async () => {
     for (let i = 0; i < 10; i++) await login(db, "owner@kidloo.test", "wrong-wrong", `3.3.3.${i}`);
-    expect(await login(db, "owner@kidloo.test", PW, "4.4.4.4")).toEqual({ ok: false, code: "RATE_LIMITED" });
+    expect(await login(db, "owner@kidloo.test", PW, "4.4.4.4")).toEqual({
+      ok: false,
+      code: "RATE_LIMITED",
+    });
   });
 
   it("session token stored hashed", async () => {

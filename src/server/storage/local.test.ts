@@ -36,7 +36,9 @@ describe("local storage", () => {
     const { uploadUrl } = await s.presignPut("products/2026/abc.webp", "image/webp");
     const { key, exp, sig } = parse(uploadUrl);
     expect(verifyLocalUpload(SECRET, key, exp, sig, "image/png")).toBe(false);
-    expect(verifyLocalUpload(SECRET, "products/2026/other.webp", exp, sig, "image/webp")).toBe(false);
+    expect(verifyLocalUpload(SECRET, "products/2026/other.webp", exp, sig, "image/webp")).toBe(
+      false,
+    );
     const past = String(Math.floor(Date.now() / 1000) - 1);
     expect(verifyLocalUpload(SECRET, key, past, sig, "image/webp")).toBe(false);
   });
@@ -44,7 +46,9 @@ describe("local storage", () => {
   it('rejects key with ".."', async () => {
     const s = createLocalStorage(dir, SECRET);
     await expect(s.presignPut("../etc/passwd", "image/webp")).rejects.toThrow();
-    await expect(s.put("products/../../x.webp", new Uint8Array([1]), "image/webp")).rejects.toThrow();
+    await expect(
+      s.put("products/../../x.webp", new Uint8Array([1]), "image/webp"),
+    ).rejects.toThrow();
   });
 
   it("put writes file and delete removes it", async () => {

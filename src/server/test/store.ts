@@ -16,7 +16,10 @@ export async function seededDb(opts: { whatsapp?: string } = {}): Promise<Db> {
   await reset();
   const dir = await mkdtemp(path.join(tmpdir(), "kidloo-test-"));
   await seed(db, createLocalStorage(dir, "secret-secret-secret"), "seed/images");
-  await db.update(settings).set({ whatsappNumber: opts.whatsapp ?? "584141234567" }).where(eq(settings.id, 1));
+  await db
+    .update(settings)
+    .set({ whatsappNumber: opts.whatsapp ?? "584141234567" })
+    .where(eq(settings.id, 1));
   return db;
 }
 
@@ -27,7 +30,14 @@ export async function placeOrder(db: Db, over: Record<string, unknown> = {}) {
   const p = await db.query.products.findFirst({ where: eq(products.slug, "sueter-punto-menta") });
   const r = await createOrder(
     db,
-    { name: "María Pérez", phone: "0414-123 4567", deliveryMethodId: dm!.id, paymentMethodId: pm!.id, lines: [{ productId: p!.id, size: "1-2A", qty: 2 }], ...over },
+    {
+      name: "María Pérez",
+      phone: "0414-123 4567",
+      deliveryMethodId: dm!.id,
+      paymentMethodId: pm!.id,
+      lines: [{ productId: p!.id, size: "1-2A", qty: 2 }],
+      ...over,
+    },
     `ip-${Math.random()}`,
   );
   if (!r.ok) throw new Error(r.code);

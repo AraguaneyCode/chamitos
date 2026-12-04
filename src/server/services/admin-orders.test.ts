@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/client.server";
 import { adminUsers, deliveryMethods, orders } from "../db/schema";
 import { placeOrder, seededDb } from "../test/store";
-import { countNewOrders, getOrder, listOrders, setStatus, updateOrder } from "./admin-orders.server";
+import {
+  countNewOrders,
+  getOrder,
+  listOrders,
+  setStatus,
+  updateOrder,
+} from "./admin-orders.server";
 import { createOrResetOwner } from "./seed.server";
 
 let db: Db;
@@ -33,7 +39,12 @@ describe("listOrders", () => {
     const all = await listOrders(db, {});
     expect(all.total).toBe(2);
     expect(all.items.map((o) => o.number)).toEqual([b, a]);
-    expect(all.items[1]).toMatchObject({ status: "pagado", customerName: "María Pérez", totalCents: 7200, itemCount: 2 });
+    expect(all.items[1]).toMatchObject({
+      status: "pagado",
+      customerName: "María Pérez",
+      totalCents: 7200,
+      itemCount: 2,
+    });
     expect((await listOrders(db, { status: "pagado" })).items.map((o) => o.number)).toEqual([a]);
     expect((await listOrders(db, { q: "4141234567" })).items.map((o) => o.number)).toEqual([a]);
     expect((await listOrders(db, { q: "josé" })).items.map((o) => o.number)).toEqual([b]);
@@ -65,8 +76,16 @@ describe("setStatus", () => {
 
 describe("updateOrder", () => {
   it("setting shipping recomputes total", async () => {
-    const [local] = await db.select().from(deliveryMethods).where(eq(deliveryMethods.name, "Delivery local"));
-    const n = await placeOrder(db, { deliveryMethodId: local!.id, state: "Lara", city: "Barquisimeto", address: "Calle 5" });
+    const [local] = await db
+      .select()
+      .from(deliveryMethods)
+      .where(eq(deliveryMethods.name, "Delivery local"));
+    const n = await placeOrder(db, {
+      deliveryMethodId: local!.id,
+      state: "Lara",
+      city: "Barquisimeto",
+      address: "Calle 5",
+    });
     expect((await getOrder(db, n))!.shippingCents).toBeNull();
     const o = await updateOrder(db, n, { shippingCents: 350 }, adminId);
     expect(o.shippingCents).toBe(350);
@@ -87,14 +106,21 @@ describe("updateOrder", () => {
   it("cannot remove last item", async () => {
     const n = await placeOrder(db);
     const item = (await getOrder(db, n))!.items[0]!;
-    await expect(updateOrder(db, n, { removeItemIds: [item.id] }, adminId)).rejects.toThrow("LAST_ITEM");
+    await expect(updateOrder(db, n, { removeItemIds: [item.id] }, adminId)).rejects.toThrow(
+      "LAST_ITEM",
+    );
   });
 
   it("whatsappText unchanged after edits; internal note saved", async () => {
     const n = await placeOrder(db);
     const before = (await getOrder(db, n))!.whatsappText;
     const item = (await getOrder(db, n))!.items[0]!;
-    const o = await updateOrder(db, n, { items: [{ id: item.id, qty: 5 }], shippingCents: 100, internalNote: "Pagó por Zelle" }, adminId);
+    const o = await updateOrder(
+      db,
+      n,
+      { items: [{ id: item.id, qty: 5 }], shippingCents: 100, internalNote: "Pagó por Zelle" },
+      adminId,
+    );
     expect(o.whatsappText).toBe(before);
     expect(o.internalNote).toBe("Pagó por Zelle");
   });

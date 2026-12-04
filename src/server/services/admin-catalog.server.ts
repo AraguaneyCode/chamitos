@@ -1,6 +1,11 @@
 import { and, asc, count, desc, eq, isNull, like, ne, or, type SQL } from "drizzle-orm";
 
-import { productInputSchema, taxonInputSchema, type ProductInput, type TaxonInput } from "@/shared/product";
+import {
+  productInputSchema,
+  taxonInputSchema,
+  type ProductInput,
+  type TaxonInput,
+} from "@/shared/product";
 import { slugify } from "@/shared/slug";
 import type { AdminProduct } from "@/shared/types";
 import type { Db } from "../db/client.server";
@@ -9,11 +14,21 @@ import * as t from "../db/schema";
 type AnyTable = typeof t.products | typeof t.categories | typeof t.ageGroups;
 
 /** First free slug: base, base-2, base-3… (ignoring the row being edited). */
-async function uniqueSlug(db: Db, table: AnyTable, base: string, exceptId?: number): Promise<string> {
+async function uniqueSlug(
+  db: Db,
+  table: AnyTable,
+  base: string,
+  exceptId?: number,
+): Promise<string> {
   const rows = await db
     .select({ slug: table.slug })
     .from(table)
-    .where(and(or(eq(table.slug, base), like(table.slug, `${base}-%`)), exceptId ? ne(table.id, exceptId) : undefined));
+    .where(
+      and(
+        or(eq(table.slug, base), like(table.slug, `${base}-%`)),
+        exceptId ? ne(table.id, exceptId) : undefined,
+      ),
+    );
   const taken = new Set(rows.map((r) => r.slug));
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
@@ -47,11 +62,16 @@ function toAdmin(p: NonNullable<Awaited<ReturnType<typeof loadProduct>>>): Admin
   };
 }
 
-const loadProduct = (db: Db, id: number) => db.query.products.findFirst({ where: eq(t.products.id, id), with: productWith });
+const loadProduct = (db: Db, id: number) =>
+  db.query.products.findFirst({ where: eq(t.products.id, id), with: productWith });
 
 export async function listAdminProducts(
   db: Db,
-  f: { q?: string | undefined; categoryId?: number | undefined; includeArchived?: boolean | undefined },
+  f: {
+    q?: string | undefined;
+    categoryId?: number | undefined;
+    includeArchived?: boolean | undefined;
+  },
 ): Promise<AdminProduct[]> {
   const where: SQL[] = [];
   if (!f.includeArchived) where.push(isNull(t.products.archivedAt));
@@ -71,7 +91,10 @@ export async function getAdminProduct(db: Db, id: number): Promise<AdminProduct 
 }
 
 /** Creates or updates a product with its images and sizes. Returns storage keys no longer used. */
-export async function saveProduct(db: Db, raw: ProductInput): Promise<{ product: AdminProduct; removedKeys: string[] }> {
+export async function saveProduct(
+  db: Db,
+  raw: ProductInput,
+): Promise<{ product: AdminProduct; removedKeys: string[] }> {
   const input = productInputSchema.parse(raw);
   let removedKeys: string[] = [];
   const id = await db.transaction(async (tx) => {
@@ -79,7 +102,12 @@ export async function saveProduct(db: Db, raw: ProductInput): Promise<{ product:
     let productId = input.id;
     const existing = productId ? await loadProduct(txDb, productId) : undefined;
     if (productId && !existing) throw new Error("NOT_FOUND");
-    const slug = await uniqueSlug(txDb, t.products, slugify(input.slug || existing?.slug || input.name), productId);
+    const slug = await uniqueSlug(
+      txDb,
+      t.products,
+      slugify(input.slug || existing?.slug || input.name),
+      productId,
+    );
     const values = {
       slug,
       name: input.name,
@@ -95,31 +123,59 @@ export async function saveProduct(db: Db, raw: ProductInput): Promise<{ product:
     if (productId) {
       await tx.update(t.products).set(values).where(eq(t.products.id, productId));
       const kept = new Set(input.images.map((i) => i.key).filter(Boolean));
-      removedKeys = (existing?.images ?? []).map((i) => i.storageKey).filter((k): k is string => !!k && !kept.has(k));
+      removedKeys = (existing?.images ?? [])
+        .map((i) => i.storageKey)
+        .filter((k): k is string => !!k && !kept.has(k));
       await tx.delete(t.productImages).where(eq(t.productImages.productId, productId));
       await tx.delete(t.productSizes).where(eq(t.productSizes.productId, productId));
     } else {
       // New products go first in the list.
-      const [first] = await tx.select({ sortOrder: t.products.sortOrder }).from(t.products).orderBy(asc(t.products.sortOrder)).limit(1);
-      const [row] = await tx.insert(t.products).values({ ...values, sortOrder: (first?.sortOrder ?? 0) - 1 }).$returningId();
+      const [first] = await tx
+        .select({ sortOrder: t.products.sortOrder })
+        .from(t.products)
+        .orderBy(asc(t.products.sortOrder))
+        .limit(1);
+      const [row] = await tx
+        .insert(t.products)
+        .values({ ...values, sortOrder: (first?.sortOrder ?? 0) - 1 })
+        .$returningId();
       productId = row!.id;
     }
     if (input.images.length) {
-      await tx.insert(t.productImages).values(input.images.map((i, n) => ({ productId: productId!, url: i.url, storageKey: i.key ?? null, alt: i.alt, sortOrder: n })));
+      await tx.insert(t.productImages).values(
+        input.images.map((i, n) => ({
+          productId: productId!,
+          url: i.url,
+          storageKey: i.key ?? null,
+          alt: i.alt,
+          sortOrder: n,
+        })),
+      );
     }
-    await tx.insert(t.productSizes).values(input.sizes.map((s, n) => ({ productId: productId!, label: s.label, soldOut: s.soldOut, sortOrder: n })));
+    await tx.insert(t.productSizes).values(
+      input.sizes.map((s, n) => ({
+        productId: productId!,
+        label: s.label,
+        soldOut: s.soldOut,
+        sortOrder: n,
+      })),
+    );
     return productId;
   });
   return { product: (await getAdminProduct(db, id))!, removedKeys };
 }
 
 export async function setArchived(db: Db, id: number, archived: boolean): Promise<void> {
-  await db.update(t.products).set({ archivedAt: archived ? new Date() : null }).where(eq(t.products.id, id));
+  await db
+    .update(t.products)
+    .set({ archivedAt: archived ? new Date() : null })
+    .where(eq(t.products.id, id));
 }
 
 async function reorder(db: Db, table: AnyTable, ids: number[]) {
   await db.transaction(async (tx) => {
-    for (const [i, id] of ids.entries()) await tx.update(table).set({ sortOrder: i }).where(eq(table.id, id));
+    for (const [i, id] of ids.entries())
+      await tx.update(table).set({ sortOrder: i }).where(eq(table.id, id));
   });
 }
 export const reorderProducts = (db: Db, ids: number[]) => reorder(db, t.products, ids);
@@ -129,39 +185,76 @@ export type TaxonKind = "categories" | "ageGroups";
 const tableOf = (k: TaxonKind) => (k === "categories" ? t.categories : t.ageGroups);
 const fkOf = (k: TaxonKind) => (k === "categories" ? t.products.categoryId : t.products.ageGroupId);
 
-export type AdminTaxon = { id: number; name: string; slug: string; imageUrl: string | null; imageKey: string | null; active: boolean; productCount: number };
+export type AdminTaxon = {
+  id: number;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  imageKey: string | null;
+  active: boolean;
+  productCount: number;
+};
 
 export async function listTaxonsAdmin(db: Db, kind: TaxonKind): Promise<AdminTaxon[]> {
   const table = tableOf(kind);
   const fk = fkOf(kind);
   const [rows, counts] = await Promise.all([
     db.select().from(table).orderBy(asc(table.sortOrder), asc(table.id)),
-    db.select({ id: fk, n: count() }).from(t.products).where(isNull(t.products.archivedAt)).groupBy(fk),
+    db
+      .select({ id: fk, n: count() })
+      .from(t.products)
+      .where(isNull(t.products.archivedAt))
+      .groupBy(fk),
   ]);
   const byId = new Map(counts.map((c) => [c.id, c.n]));
-  return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, imageUrl: r.imageUrl, imageKey: r.imageKey, active: r.active, productCount: byId.get(r.id) ?? 0 }));
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    slug: r.slug,
+    imageUrl: r.imageUrl,
+    imageKey: r.imageKey,
+    active: r.active,
+    productCount: byId.get(r.id) ?? 0,
+  }));
 }
 
 async function saveTaxon(db: Db, kind: TaxonKind, raw: TaxonInput): Promise<AdminTaxon> {
   const input = taxonInputSchema.parse(raw);
   const table = tableOf(kind);
   const slug = await uniqueSlug(db, table, slugify(input.slug || input.name), input.id);
-  const values = { name: input.name, slug, imageUrl: input.imageUrl, imageKey: input.imageKey, active: input.active };
+  const values = {
+    name: input.name,
+    slug,
+    imageUrl: input.imageUrl,
+    imageKey: input.imageKey,
+    active: input.active,
+  };
   let id = input.id;
   if (id) await db.update(table).set(values).where(eq(table.id, id));
   else {
-    const [row] = await db.insert(table).values({ ...values, sortOrder: 999 }).$returningId();
+    const [row] = await db
+      .insert(table)
+      .values({ ...values, sortOrder: 999 })
+      .$returningId();
     id = row!.id;
   }
   return (await listTaxonsAdmin(db, kind)).find((x) => x.id === id)!;
 }
 export const saveCategory = (db: Db, input: TaxonInput) => saveTaxon(db, "categories", input);
 export const saveAgeGroup = (db: Db, input: TaxonInput) => saveTaxon(db, "ageGroups", input);
-export const reorderTaxons = (db: Db, kind: TaxonKind, ids: number[]) => reorder(db, tableOf(kind), ids);
+export const reorderTaxons = (db: Db, kind: TaxonKind, ids: number[]) =>
+  reorder(db, tableOf(kind), ids);
 
 /** Refuses while any product (archived included — they're kept for orders) still uses it. */
-async function deleteTaxon(db: Db, kind: TaxonKind, id: number): Promise<{ ok: true } | { ok: false; code: "IN_USE"; count: number }> {
-  const [{ n }] = (await db.select({ n: count() }).from(t.products).where(eq(fkOf(kind), id))) as [{ n: number }];
+async function deleteTaxon(
+  db: Db,
+  kind: TaxonKind,
+  id: number,
+): Promise<{ ok: true } | { ok: false; code: "IN_USE"; count: number }> {
+  const [{ n }] = (await db
+    .select({ n: count() })
+    .from(t.products)
+    .where(eq(fkOf(kind), id))) as [{ n: number }];
   if (n > 0) return { ok: false, code: "IN_USE", count: n };
   await db.delete(tableOf(kind)).where(eq(tableOf(kind).id, id));
   return { ok: true };

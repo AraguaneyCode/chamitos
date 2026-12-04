@@ -18,7 +18,12 @@ beforeEach(async () => {
   db = await seededDb();
 });
 
-const flags = { asksLocation: false, asksAddress: false, asksIdNumber: false, asksAgencyOffice: false };
+const flags = {
+  asksLocation: false,
+  asksAddress: false,
+  asksIdNumber: false,
+  asksAgencyOffice: false,
+};
 
 describe("delivery methods", () => {
   it("delete method used by an order → IN_USE; unused → deleted", async () => {
@@ -35,9 +40,19 @@ describe("delivery methods", () => {
   });
 
   it('cost null round-trips as "a convenir"', async () => {
-    const m = await saveDeliveryMethod(db, { name: "Moto", description: "", costCents: null, ...flags, asksAddress: true, active: true });
+    const m = await saveDeliveryMethod(db, {
+      name: "Moto",
+      description: "",
+      costCents: null,
+      ...flags,
+      asksAddress: true,
+      active: true,
+    });
     expect(m.costCents).toBeNull();
-    expect((await getSiteShell(db)).deliveryMethods.find((x) => x.id === m.id)).toMatchObject({ costCents: null, asksAddress: true });
+    expect((await getSiteShell(db)).deliveryMethods.find((x) => x.id === m.id)).toMatchObject({
+      costCents: null,
+      asksAddress: true,
+    });
   });
 
   it("reorders", async () => {
@@ -49,7 +64,11 @@ describe("delivery methods", () => {
 
 describe("payment methods", () => {
   it("create, IN_USE protection", async () => {
-    const p = await savePaymentMethod(db, { name: "Binance", instructions: "Pay ID 123", active: true });
+    const p = await savePaymentMethod(db, {
+      name: "Binance",
+      instructions: "Pay ID 123",
+      active: true,
+    });
     expect((await listPaymentMethods(db)).some((x) => x.id === p.id)).toBe(true);
     await placeOrder(db);
     const [first] = await listPaymentMethods(db);

@@ -22,13 +22,24 @@ export const Route = createFileRoute("/_site/tienda")({
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? pageMeta(`${loaderData.content["shop.header"].title} — ${loaderData.settings.storeName}`, "Ropa para bebés y niños por edad y categoría.")
+      ? pageMeta(
+          `${loaderData.content["shop.header"].title} — ${loaderData.settings.storeName}`,
+          "Ropa para bebés y niños por edad y categoría.",
+        )
       : [],
   }),
   component: Shop,
 });
 
-function Chip({ active, children, search }: { active: boolean; children: string; search: (p: Search) => Search }) {
+function Chip({
+  active,
+  children,
+  search,
+}: {
+  active: boolean;
+  children: string;
+  search: (p: Search) => Search;
+}) {
   return (
     <Link
       to="/tienda"
@@ -63,34 +74,56 @@ function Shop() {
           <div>
             <h2 className="mb-3 font-semibold">Categoría</h2>
             <div className="flex flex-wrap gap-2">
-              <Chip active={!category} search={without("category")}>Todas</Chip>
+              <Chip active={!category} search={without("category")}>
+                Todas
+              </Chip>
               {categories.map((c) => (
-                <Chip key={c.id} active={category === c.slug} search={(p) => ({ ...p, category: c.slug })}>{c.name}</Chip>
+                <Chip
+                  key={c.id}
+                  active={category === c.slug}
+                  search={(p) => ({ ...p, category: c.slug })}
+                >
+                  {c.name}
+                </Chip>
               ))}
             </div>
           </div>
           <div>
             <h2 className="mb-3 font-semibold">Edad</h2>
             <div className="flex flex-wrap gap-2">
-              <Chip active={!age} search={without("age")}>Todas</Chip>
+              <Chip active={!age} search={without("age")}>
+                Todas
+              </Chip>
               {ageGroups.map((a) => (
-                <Chip key={a.id} active={age === a.slug} search={(p) => ({ ...p, age: a.slug })}>{a.name}</Chip>
+                <Chip key={a.id} active={age === a.slug} search={(p) => ({ ...p, age: a.slug })}>
+                  {a.name}
+                </Chip>
               ))}
             </div>
           </div>
           <div>
             <h2 className="mb-3 font-semibold">Mostrar</h2>
             <div className="flex flex-wrap gap-2">
-              <Chip active={!tab} search={without("tab")}>Todo</Chip>
-              <Chip active={tab === "new"} search={(p) => ({ ...p, tab: "new" })}>Nuevos</Chip>
-              <Chip active={tab === "sale"} search={(p) => ({ ...p, tab: "sale" })}>Ofertas</Chip>
+              <Chip active={!tab} search={without("tab")}>
+                Todo
+              </Chip>
+              <Chip active={tab === "new"} search={(p) => ({ ...p, tab: "new" })}>
+                Nuevos
+              </Chip>
+              <Chip active={tab === "sale"} search={(p) => ({ ...p, tab: "sale" })}>
+                Ofertas
+              </Chip>
             </div>
           </div>
           <div>
             <h2 className="mb-3 font-semibold">Ordenar</h2>
             <div className="flex flex-wrap gap-2">
-              <Chip active={sort === "low"} search={(p) => ({ ...p, sort: "low" })}>Precio: menor</Chip>
-              <Chip active={sort === "high"} search={(p) => ({ ...p, sort: "high" })}>Precio: mayor</Chip>
+              <Chip active={sort === "low"} search={(p) => ({ ...p, sort: "low" })}>
+                Precio: menor
+              </Chip>
+              <Chip active={sort === "high"} search={(p) => ({ ...p, sort: "high" })}>
+                Precio: mayor
+              </Chip>
             </div>
           </div>
         </aside>
@@ -98,11 +131,15 @@ function Shop() {
           {list.length === 0 ? (
             <div className="rounded-3xl bg-sky-soft p-12 text-center">
               <p className="text-lg">No hay productos con estos filtros.</p>
-              <Link to="/tienda" className="mt-4 inline-block font-bold text-primary">Quitar filtros</Link>
+              <Link to="/tienda" className="mt-4 inline-block font-bold text-primary">
+                Quitar filtros
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
-              {list.map((p) => <ProductCard key={p.id} p={p} />)}
+              {list.map((p) => (
+                <ProductCard key={p.id} p={p} />
+              ))}
             </div>
           )}
         </div>
