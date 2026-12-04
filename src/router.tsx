@@ -1,10 +1,20 @@
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+  // An admin server function throws "UNAUTHORIZED" when the session is gone: go to login.
+  const onError = (error: unknown) => {
+    if (typeof window !== "undefined" && error instanceof Error && error.message === "UNAUTHORIZED") {
+      window.location.href = `/admin/login?next=${encodeURIComponent(window.location.pathname)}`;
+    }
+  };
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 60_000 } },
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+  });
 
   const router = createRouter({
     routeTree,

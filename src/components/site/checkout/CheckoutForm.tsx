@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { useHydrated } from "@/lib/use-hydrated";
+
 import type { CartLine } from "@/lib/cart";
 import type { CheckoutField, CheckoutInput } from "@/shared/checkout";
 import { formatMoney } from "@/shared/money";
@@ -39,6 +41,7 @@ export function CheckoutForm({ deliveryMethods, paymentMethods, lines, submit, o
   const [localErrors, setLocalErrors] = useState<{ name?: string; phone?: string }>({});
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const hydrated = useHydrated();
 
   const delivery = deliveryMethods.find((m) => m.id === deliveryId);
 
@@ -79,7 +82,7 @@ export function CheckoutForm({ deliveryMethods, paymentMethods, lines, submit, o
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-8">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-8">
       <section>
         <h2 className="mb-4 text-xl font-semibold">1. Tus datos</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -157,7 +160,7 @@ export function CheckoutForm({ deliveryMethods, paymentMethods, lines, submit, o
         </p>
       )}
 
-      <button disabled={sending || !lines.length} className="w-full rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground disabled:opacity-60 sm:w-auto">
+      <button disabled={sending || !hydrated || !lines.length} className="w-full rounded-full bg-primary px-8 py-4 text-lg font-bold text-primary-foreground disabled:opacity-60 sm:w-auto">
         {sending ? "Enviando…" : "Enviar pedido por WhatsApp"}
       </button>
     </form>

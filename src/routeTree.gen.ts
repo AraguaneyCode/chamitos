@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -20,6 +21,7 @@ import { Route as SiteCheckoutRouteImport } from './routes/_site/checkout'
 import { Route as SiteContactoRouteImport } from './routes/_site/contacto'
 import { Route as SiteNosotrosRouteImport } from './routes/_site/nosotros'
 import { Route as SiteTiendaRouteImport } from './routes/_site/tienda'
+import { Route as AdminAuthedRouteImport } from './routes/admin/_authed'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as ApiUploadsRouteImport } from './routes/api/uploads'
 import { Route as FilesSplatRouteImport } from './routes/files.$'
@@ -27,6 +29,7 @@ import { Route as ProductsIdRouteImport } from './routes/products.$id'
 import { Route as SitePSlugRouteImport } from './routes/_site/p.$slug'
 import { Route as SitePedidoTokenRouteImport } from './routes/_site/pedido.$token'
 import { Route as SiteProductosSlugRouteImport } from './routes/_site/productos.$slug'
+import { Route as AdminAuthedIndexRouteImport } from './routes/admin/_authed/index'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -35,6 +38,11 @@ const SiteRoute = SiteRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -82,10 +90,14 @@ const SiteTiendaRoute = SiteTiendaRouteImport.update({
   path: '/tienda',
   getParentRoute: () => SiteRoute,
 } as any)
+const AdminAuthedRoute = AdminAuthedRouteImport.update({
+  id: '/_authed',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/admin/login',
-  getParentRoute: () => rootRouteImport,
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const ApiUploadsRoute = ApiUploadsRouteImport.update({
   id: '/api/uploads',
@@ -117,8 +129,14 @@ const SiteProductosSlugRoute = SiteProductosSlugRouteImport.update({
   path: '/productos/$slug',
   getParentRoute: () => SiteRoute,
 } as any)
+const AdminAuthedIndexRoute = AdminAuthedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminAuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/admin': typeof AdminRouteRouteWithChildren
   '/': typeof SiteIndexRoute
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
@@ -136,8 +154,10 @@ export interface FileRoutesByFullPath {
   '/p/$slug': typeof SitePSlugRoute
   '/pedido/$token': typeof SitePedidoTokenRoute
   '/productos/$slug': typeof SiteProductosSlugRoute
+  '/admin/': typeof AdminAuthedIndexRoute
 }
 export interface FileRoutesByTo {
+  '/admin': typeof AdminAuthedIndexRoute
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
@@ -158,6 +178,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/admin': typeof AdminRouteRouteWithChildren
   '/_site': typeof SiteRouteWithChildren
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
@@ -168,6 +189,7 @@ export interface FileRoutesById {
   '/_site/contacto': typeof SiteContactoRoute
   '/_site/nosotros': typeof SiteNosotrosRoute
   '/_site/tienda': typeof SiteTiendaRoute
+  '/admin/_authed': typeof AdminAuthedRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/api/uploads': typeof ApiUploadsRoute
   '/files/$': typeof FilesSplatRoute
@@ -176,10 +198,12 @@ export interface FileRoutesById {
   '/_site/p/$slug': typeof SitePSlugRoute
   '/_site/pedido/$token': typeof SitePedidoTokenRoute
   '/_site/productos/$slug': typeof SiteProductosSlugRoute
+  '/admin/_authed/': typeof AdminAuthedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/admin'
     | '/'
     | '/about'
     | '/cart'
@@ -197,8 +221,10 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/pedido/$token'
     | '/productos/$slug'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/admin'
     | '/about'
     | '/cart'
     | '/contact'
@@ -218,6 +244,7 @@ export interface FileRouteTypes {
     | '/productos/$slug'
   id:
     | '__root__'
+    | '/admin'
     | '/_site'
     | '/about'
     | '/cart'
@@ -228,6 +255,7 @@ export interface FileRouteTypes {
     | '/_site/contacto'
     | '/_site/nosotros'
     | '/_site/tienda'
+    | '/admin/_authed'
     | '/admin/login'
     | '/api/uploads'
     | '/files/$'
@@ -236,15 +264,16 @@ export interface FileRouteTypes {
     | '/_site/p/$slug'
     | '/_site/pedido/$token'
     | '/_site/productos/$slug'
+    | '/admin/_authed/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SiteRoute: typeof SiteRouteWithChildren
   AboutRoute: typeof AboutRoute
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   ShopRoute: typeof ShopRoute
-  AdminLoginRoute: typeof AdminLoginRoute
   ApiUploadsRoute: typeof ApiUploadsRoute
   FilesSplatRoute: typeof FilesSplatRoute
   ProductsIdRoute: typeof ProductsIdRoute
@@ -264,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -329,12 +365,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteTiendaRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/admin/_authed': {
+      id: '/admin/_authed'
+      path: ''
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAuthedRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/login': {
       id: '/admin/login'
-      path: '/admin/login'
+      path: '/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/api/uploads': {
       id: '/api/uploads'
@@ -378,8 +421,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteProductosSlugRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/admin/_authed/': {
+      id: '/admin/_authed/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminAuthedIndexRouteImport
+      parentRoute: typeof AdminAuthedRoute
+    }
   }
 }
+
+interface AdminAuthedRouteChildren {
+  AdminAuthedIndexRoute: typeof AdminAuthedIndexRoute
+}
+
+const AdminAuthedRouteChildren: AdminAuthedRouteChildren = {
+  AdminAuthedIndexRoute: AdminAuthedIndexRoute,
+}
+
+const AdminAuthedRouteWithChildren = AdminAuthedRoute._addFileChildren(
+  AdminAuthedRouteChildren,
+)
+
+interface AdminRouteRouteChildren {
+  AdminAuthedRoute: typeof AdminAuthedRouteWithChildren
+  AdminLoginRoute: typeof AdminLoginRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminAuthedRoute: AdminAuthedRouteWithChildren,
+  AdminLoginRoute: AdminLoginRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
 
 interface SiteRouteChildren {
   SiteCarritoRoute: typeof SiteCarritoRoute
@@ -408,12 +484,12 @@ const SiteRouteChildren: SiteRouteChildren = {
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   SiteRoute: SiteRouteWithChildren,
   AboutRoute: AboutRoute,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   ShopRoute: ShopRoute,
-  AdminLoginRoute: AdminLoginRoute,
   ApiUploadsRoute: ApiUploadsRoute,
   FilesSplatRoute: FilesSplatRoute,
   ProductsIdRoute: ProductsIdRoute,
