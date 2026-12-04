@@ -1,11 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import hero from "@/assets/hero.jpg.asset.json";
-import age2 from "@/assets/age2.jpg.asset.json";
-import age4 from "@/assets/age4.jpg.asset.json";
-import p3 from "@/assets/p3.jpg.asset.json";
-import p6 from "@/assets/p6.jpg.asset.json";
 
-export const images = { hero: hero.url, age2: age2.url, age4: age4.url, p3: p3.url, p6: p6.url };
+export const images = { hero: "/files/seed/hero.jpg", age2: "/files/seed/age2.jpg", age4: "/files/seed/age4.jpg", p3: "/files/seed/p3.jpg", p6: "/files/seed/p6.jpg" };
 
 export type Product = {
   id: string;
